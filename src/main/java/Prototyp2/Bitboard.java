@@ -703,8 +703,6 @@ public class Bitboard {
         return score;
     }
 
-
-
     public int distanzZumGuardBewertung(boolean blau) {
         int enemyGuardPosition = blau ? positions[RG] : positions[BG];
         int score =0;
@@ -756,6 +754,8 @@ public class Bitboard {
         }
         return score;
     }
+
+
 
     public Bitboard deepCopy() {
         Bitboard b = new Bitboard();
@@ -1007,22 +1007,15 @@ public class Bitboard {
 //        benchmarkGetAllMovesStart();
 //        benchmarkGetAllMovesMidGame();
 //        benchmarkGetAllMovesEndGame();
-          KiVsKi();
-//        Bitboard b = new Bitboard();
-//        b.buildBoard("3RG3/7/7/7/4b11b1/3r41r11/3BG1b11 b");
-//        b.printBoard();
-//        printArrsInt(b.getAllMoves2(true),"Moves: ");
+          //KiVsKi();
+        Bitboard b = new Bitboard();
+        //b.buildBoard("r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1 r");;
+        b.initPieceBitboards();
 
-
-//        Bitboard b = new Bitboard();
-//        b.initPieceBitboards();
-//        b.makeMove2(new int[]{3,4,0});
-//        b.makeMove2(new int[]{47,48,1});
-//        b.makeMove2(new int[]{45,46,0});
-//        b.printBoard();
-//        b.printAllZugNotation(false,b.getAllMoves2(false));
-
+        AlphaBeta ai = new AlphaBeta(5,true);
+        ai.runPerft(b,6,true);
     }
+
 
 
 

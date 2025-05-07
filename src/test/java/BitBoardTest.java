@@ -140,6 +140,20 @@ public class BitBoardTest {
 
     }
 
+    @Test
+    public void bewegungen() {
+
+        testGeneratedMoves2(
+                "3RG3/2r11r12/1r21r11r21/7/3b33/2b11b12/1b21BG3 b",
+                "B1-C1-1/B1-A1-1/B1-B2-1/B1-B3-2/C2-C1-1/C2-D2-1/C2-B2-1/C2-C3-1/E2-E1-1/E2-F2-1/E2-D2-1/E2-E3-1/D3-D2-1/D3-E3-1/D3-D4-1/D3-C3-1/D3-F3-2/D3-G3-3/D3-D5-2/D3-B3-2/D3-A3-3/D1-E1/D1-C1/D1-D2");
+
+        testGeneratedMoves2(
+                "3RG3/4r12/3r43/7/3b33/3b23/3BG3 r",
+                "D7-C7/D7-D6/D7-E7/E6-E7-1/E6-D6-1/E6-E5-1/E6-F6-1/D5-D6-1/D5-C5-1/D5-B5-2/D5-A5-3/D5-D4-1/D5-E5-1/D5-F5-2/D5-G5-3");
+
+
+
+    }
 
     @Test
     public void zuggenerator1() {
@@ -233,6 +247,7 @@ public class BitBoardTest {
             fail(errorMessage.toString());
         }
     }
+
     private static void testGeneratedMoves3(String fen, String expectedMovesString) {
         Prototyp3.Bitboard board = new Prototyp3.Bitboard();
         board.buildBoard(fen);

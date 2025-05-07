@@ -76,6 +76,38 @@ public class AlphaBeta {
     }
 
 
+    public void printNodesPerDepth(Bitboard board) {
+        System.out.println("Depth\tNodes");
+        for (int depth = 1; depth <= maxDepth; depth++) {
+            AlphaBeta ab = new AlphaBeta(depth, rootColor);
+            ab.findBestMove(board);
+            System.out.println(depth + "\t" + ab.getNodesEvaluated());
+        }
+    }
+
+
+    public long perft(Bitboard board, int depth, boolean color) {
+        if (depth == 0) return 1;
+
+        long nodes = 0;
+        int[] moves = board.getAllMoves2(color);
+        for (int i = 0; i < moves.length; i++) {
+            if (moves[i] == -1) continue;
+            Bitboard child = board.deepCopy();
+            int[] move = child.getMove(color, moves, i);
+            child.makeMove2(move);
+            nodes += perft(child, depth - 1, !color);
+        }
+        return nodes;
+    }
+
+    public void runPerft(Bitboard board, int maxDepth, boolean color) {
+        System.out.println("Depth\tNodes");
+        for (int depth = 1; depth <= maxDepth; depth++) {
+            long nodes = perft(board, depth, color);
+            System.out.println(depth + "\t" + nodes);
+        }
+    }
 
 
     public long getNodesEvaluated() {
