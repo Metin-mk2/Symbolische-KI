@@ -1,8 +1,6 @@
 package Prototyp2;
 
 
-import Prototyp1.Move;
-
 import java.util.Arrays;
 import java.util.Scanner;
 
@@ -12,8 +10,8 @@ public class Bitboard {
 //Blau werden im ersten und rot im zweiten Array gespeichert
 //Index 0 Guards und dann aufsteigend die Tower
 
-    public static final int BG=0,B1=1,B2=2,B3=3,B4=4,B5=5,B6=6,B7=7;
-    public static final int RG=8,R1=9,R2=10,R3=11,R4=12,R5=13,R6=14,R7=15;
+    public static final int BG = 0, B1 = 1, B2 = 2, B3 = 3, B4 = 4, B5 = 5, B6 = 6, B7 = 7;
+    public static final int RG = 8, R1 = 9, R2 = 10, R3 = 11, R4 = 12, R5 = 13, R6 = 14, R7 = 15;
 
     // Blau(0-7) Rot(8-15)
     public final long[] bitboard = new long[16];
@@ -23,7 +21,7 @@ public class Bitboard {
     public long occR;     // Rote Figuren
     public long occAll;// Alle Figuren
 
-    public boolean blauAmZug=true;
+    public boolean blauAmZug = true;
     public boolean blueWon;
     public boolean gameOver = false;
 
@@ -32,16 +30,14 @@ public class Bitboard {
 
 
     private static final int[] POSITION_WEIGHTS = {
-            1,1,1,1,1,1,1,
-            1,3,3,3,3,3,1,
-            1,3,5,5,5,3,1,
-            1,3,5,7,5,3,1,
-            1,3,5,5,5,3,1,
-            1,3,3,3,3,3,1,
-            1,1,1,1,1,1,1
+            1, 1, 1, 1, 1, 1, 1,
+            1, 3, 3, 3, 3, 3, 1,
+            1, 3, 5, 5, 5, 3, 1,
+            1, 3, 5, 7, 5, 3, 1,
+            1, 3, 5, 5, 5, 3, 1,
+            1, 3, 3, 3, 3, 3, 1,
+            1, 1, 1, 1, 1, 1, 1
     };
-
-
 
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -49,17 +45,23 @@ public class Bitboard {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-    /** erzeugt einen 64-Bit-Wert, in dem genau das Bit an Position i gesetzt ist (und alle anderen Bits 0 sind). */
+    /**
+     * erzeugt einen 64-Bit-Wert, in dem genau das Bit an Position i gesetzt ist (und alle anderen Bits 0 sind).
+     */
     private long bit(int i) {
         return 1L << i;
     }
 
-    /** Prüft, ob im long-Wert an Bit-Position pos eine 1 steht. */
+    /**
+     * Prüft, ob im long-Wert an Bit-Position pos eine 1 steht.
+     */
     public boolean isBit1AtPosition(long i, int pos) {
         return ((i >>> pos) & 1L) != 0L;
     }
 
-    /** setzt ein Bit auf 1 bei einer Position */
+    /**
+     * setzt ein Bit auf 1 bei einer Position
+     */
     public void setPieceAt(int piece, int pos) {
         // Bit setzen:
         bitboard[piece] |= (1L << pos);
@@ -68,7 +70,9 @@ public class Bitboard {
         updatePositions();
     }
 
-    /** setzt ein Bit auf 0 bei einer Position */
+    /**
+     * setzt ein Bit auf 0 bei einer Position
+     */
     public void clearPieceAt(int piece, int pos) {
         long mask = ~(1L << pos);
         bitboard[piece] &= mask;
@@ -76,7 +80,9 @@ public class Bitboard {
         updatePositions();
     }
 
-    /** Prüft, ob am Feld 'pos' ein eigener Turm steht. */
+    /**
+     * Prüft, ob am Feld 'pos' ein eigener Turm steht.
+     */
     private boolean isSameColorTowerAt(boolean blau, int pos) {
         for (int h = 1; h <= 7; h++) {
             int idx = blau ? (B1 + (h - 1)) : (R1 + (h - 1));
@@ -85,44 +91,67 @@ public class Bitboard {
         return false;
     }
 
-    /** Hilft: liefert true, wenn auf 'sq' eine eigene Figur steht. */
+    /**
+     * Hilft: liefert true, wenn auf 'sq' eine eigene Figur steht.
+     */
     private boolean isSameColorAt(boolean blau, int sq) {
         return blau ? isBluePiece(sq) : isRedPiece(sq);
     }
 
-    /** Hilft: liefert true, wenn auf 'sq' eine Gegnerfigur steht. */
+    /**
+     * Hilft: liefert true, wenn auf 'sq' eine Gegnerfigur steht.
+     */
     private boolean isOpponentAt(boolean blau, int sq) {
         return blau ? isRedPiece(sq) : isBluePiece(sq);
     }
 
-    /** Liest die Turmhöhe der eigenen Farbe an Feld sq, oder 0 sonst. */
+    /**
+     * Liest die Turmhöhe der eigenen Farbe an Feld sq, oder 0 sonst.
+     */
     private int getTowerHeightAt(boolean blau, int sq) {
         int start = blau ? B1 : R1;
-        for (int h=1; h<=7; h++) {
-            if ((bitboard[start+(h-1)] & (1L<<sq)) != 0) return h;
+        for (int h = 1; h <= 7; h++) {
+            if ((bitboard[start + (h - 1)] & (1L << sq)) != 0) return h;
         }
         return 0;
     }
 
-    /** Prüft, ob auf einem Feld ein Guard beliebiger Farbe ist*/
+    /**
+     * Prüft, ob auf einem Feld ein Guard beliebiger Farbe ist
+     */
     private boolean isGuardAt(boolean blau, int idx) {
         int guardIdx = blau ? BG : RG;
         return ((bitboard[guardIdx] >>> idx) & 1) != 0;
     }
 
-    /** Prüft, ob auf einem Feld eine blaue Figur steht. */
+    /**
+     * Prüft, ob auf einem Feld eine blaue Figur steht.
+     */
     public boolean isBluePiece(int pos) {
         return ((occB >>> pos) & 1) != 0;
     }
 
-    /** Prüft, ob auf einem Feld eine rote Figur steht. */
+    /**
+     * Prüft, ob auf einem Feld eine rote Figur steht.
+     */
     public boolean isRedPiece(int pos) {
         return ((occR >>> pos) & 1) != 0;
     }
 
-    /**Prüft, ob ein Feld leer ist*/
+    public boolean isPieceColor(int pos, boolean isBlue) {
+        if (isBlue) {
+            return ((occB >>> pos) & 1) != 0;
+        } else {
+            return ((occR >>> pos) & 1) != 0;
+        }
+    }
+
+
+    /**
+     * Prüft, ob ein Feld leer ist
+     */
     public boolean isCellEmpty(int pos) {
-        return ((occAll>>> pos) & 1L) == 0L;
+        return ((occAll >>> pos) & 1L) == 0L;
     }
 
     public int getPieceAt(boolean blau, int pos) {
@@ -147,30 +176,21 @@ public class Bitboard {
         if (blau) {
             long bg = bitboard[BG];
             return Long.numberOfTrailingZeros(bg);
-        }else {
+        } else {
             long rg = bitboard[RG];
             return Long.numberOfTrailingZeros(rg);
         }
     }
 
 
-
-
-
-
-        public static void printArrsInt(int[] arr, String text) {
-        System.out.println(text);
-        for (int i = 0; i < arr.length; i++) {
-            System.out.print(arr[i] + " ");
-        }
-        System.out.println();
-    }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////                          Update & Startaufstellung                                    ////////////
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-    /** Updated nach jedem Spielzug alle Bitboards und Spielstände*/
+    /**
+     * Updated nach jedem Spielzug alle Bitboards und Spielstände
+     */
     public void updateOccupancies() {
         occB = 0L;
         occR = 0L;
@@ -184,26 +204,26 @@ public class Bitboard {
         }
 
         //Wurde blauer guard geschlagen oder ist roter Guard beim Castle
-        if (bitboard[BG] == 0L || positions[BG]==45) {
+        if (bitboard[BG] == 0L || positions[BG] == 45) {
             blueWon = false;
             gameOver = true;
         }
 
 
         //Wurde roter guard geschlagen
-        if (bitboard[RG] == 0L|| positions[RG]==3) {
+        if (bitboard[RG] == 0L || positions[RG] == 3) {
             blueWon = true;
             gameOver = true;
         }
-
-
 
 
         // Alle Figuren
         occAll = occB | occR;
     }
 
-
+    /**
+     * Updated nach jedem Spielzug alle Positionen basierend auf Bitboards und Spielstände
+     */
     public void updatePositions() {
 
         // 1) Manual fill mit -1
@@ -258,7 +278,9 @@ public class Bitboard {
     }
 
 
-    /** Erzeugt Startaufstellung des Spiels */
+    /**
+     * Erzeugt Startaufstellung des Spiels
+     */
     public void initPieceBitboards() {
         // Alle pieceBB auf 0 zurücksetzen
         for (int i = 0; i < bitboard.length; i++) {
@@ -290,13 +312,14 @@ public class Bitboard {
         positions[R7] = 31;
 
 
-
         // Occupancy-Boards aktualisieren
         updateOccupancies();
         updatePositions();
     }
 
-    /** Erzeugt ein Bitboard basierend auf validen FEN-String*/
+    /**
+     * Erzeugt ein Bitboard basierend auf validen FEN-String
+     */
     public void buildBoard(String fen) {
 
         int pos = 42;  // Start bei A7
@@ -332,8 +355,8 @@ public class Bitboard {
                 case "r5" -> setPieceAt(R5, pos);
                 case "r6" -> setPieceAt(R6, pos);
                 case "r7" -> setPieceAt(R7, pos);
-                case "b" -> blauAmZug=true;
-                case "r" -> blauAmZug=false;
+                case "b" -> blauAmZug = true;
+                case "r" -> blauAmZug = false;
             }
 
             pos += 1;  // Weiter zum nächsten Feld
@@ -345,28 +368,28 @@ public class Bitboard {
     }
 
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////                              Moves                                                    ////////////
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// /////////                              Moves                                                    ////////////
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    public int[] getAllMoves2(boolean blau) {
+    public int[] getAllMoves(boolean blau) {
         int startIndex = blau ? B1 : R1;
 
         //Array für maximale Anzahl an möglichen moves mit 8 Figuren die sich max 4 Felder bewegen können
         int[] allMoves = new int[88];
         for (int i = 0; i < 88; i++) {
-            allMoves[i]=-1;
+            allMoves[i] = -1;
         }
 
         //Trage Guard Moves ein
         if (blau) {
-            int[] guardMoves = getGuardMoves2(true,positions[BG]);
+            int[] guardMoves = getGuardMoves(true, positions[BG]);
             allMoves[0] = guardMoves[0];
             allMoves[1] = guardMoves[1];
             allMoves[2] = guardMoves[2];
             allMoves[3] = guardMoves[3];
-        }else {
-            int[] guardMoves = getGuardMoves2(false,positions[RG]);
+        } else {
+            int[] guardMoves = getGuardMoves(false, positions[RG]);
             allMoves[0] = guardMoves[0];
             allMoves[1] = guardMoves[1];
             allMoves[2] = guardMoves[2];
@@ -378,19 +401,19 @@ public class Bitboard {
         for (int i = startIndex; i <= startIndex + 6; i++) {
             int towerPosition = positions[i];
             //Lebt tower noch?
-            if (towerPosition==-1){
-                moveIndex+=12;
+            if (towerPosition == -1) {
+                moveIndex += 12;
                 continue;
             }
             //Schon gesehen
-            if (seen[towerPosition]){
-                moveIndex+=12;
+            if (seen[towerPosition]) {
+                moveIndex += 12;
                 continue;
             }
-            seen[towerPosition]=true;
+            seen[towerPosition] = true;
 
             int towerHeight = getTowerHeightAt(blau, towerPosition);
-            int[] towerMoves = getTowerMoves2(blau, towerPosition, towerHeight);
+            int[] towerMoves = getTowerMoves(blau, towerPosition, towerHeight);
 
             for (int move : towerMoves) {
                 //System.out.println(moveIndex);
@@ -399,45 +422,44 @@ public class Bitboard {
         }
 
 
-
         return allMoves;
     }
 
-    public int[] getTowerMoves2(boolean blau, int from, int height) {
-        int[] movesTo      = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+    public int[] getTowerMoves(boolean blau, int from, int height) {
+        int[] movesTo = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 
-        int current=0;
+        int current = 0;
         //Bewegung Osten
-        for (int i=1; i<=height; i++) {
-            if (from/7!=(from+i)/7|| from+i>48) break;
-            if (canTowerMoveToPosition(blau,from+i,i)){
-                movesTo[current++] = from+i;
-                if (!isCellEmpty(from+i)) break;
-            }else {
+        for (int i = 1; i <= height; i++) {
+            if (from / 7 != (from + i) / 7 || from + i > 48) break;
+            if (canTowerMoveToPosition(blau, from + i, i)) {
+                movesTo[current++] = from + i;
+                if (!isCellEmpty(from + i)) break;
+            } else {
                 break;
             }
         }
 
         //Bewegung Westen
-        for (int i=1; i<=height; i++) {
-            if (from/7!=(from-i)/7 || from-i<0) break;
-            if (canTowerMoveToPosition(blau,from-i,i)){
-                movesTo[current++] = from-i;
-                if (!isCellEmpty(from-i)) break;
-            }else {
+        for (int i = 1; i <= height; i++) {
+            if (from / 7 != (from - i) / 7 || from - i < 0) break;
+            if (canTowerMoveToPosition(blau, from - i, i)) {
+                movesTo[current++] = from - i;
+                if (!isCellEmpty(from - i)) break;
+            } else {
                 break;
             }
 
         }
 
         //Bewegung Norden
-        for (int i=1; i<=height; i++) {
-            if (from+7*i>48) break;
-            if (canTowerMoveToPosition(blau,from+i*7,i)){
-                movesTo[current++] = from+(i*7);
-                if (!isCellEmpty(from+i*7)) break;
-            }else {
+        for (int i = 1; i <= height; i++) {
+            if (from + 7 * i > 48) break;
+            if (canTowerMoveToPosition(blau, from + i * 7, i)) {
+                movesTo[current++] = from + (i * 7);
+                if (!isCellEmpty(from + i * 7)) break;
+            } else {
                 break;
             }
 
@@ -446,12 +468,12 @@ public class Bitboard {
         //Figur kann laufen, wenn:
         //
         //Bewegung Süden
-        for (int i=1; i<=height; i++) {
-            if (from-7*i<0) break;
-            if (canTowerMoveToPosition(blau,  from-i*7, i)){
-                movesTo[current++] = from-(i*7);
-                if (!isCellEmpty(from-i*7)) break;
-            }else {
+        for (int i = 1; i <= height; i++) {
+            if (from - 7 * i < 0) break;
+            if (canTowerMoveToPosition(blau, from - i * 7, i)) {
+                movesTo[current++] = from - (i * 7);
+                if (!isCellEmpty(from - i * 7)) break;
+            } else {
                 break;
             }
 
@@ -463,49 +485,49 @@ public class Bitboard {
 
     public boolean canTowerMoveToPosition(boolean blau, int to, int heightAmZiel) {
         if (blau) {
-            return isCellEmpty(to) || isGuardAt(false, to)|| (isBluePiece(to) && !isGuardAt(true, to))  || (getTowerHeightAt(false, to)<=heightAmZiel && !isBluePiece(to));
-        }else {
-            return isCellEmpty(to) || isGuardAt(true, to) || (isRedPiece(to) && !isGuardAt(false, to)) || (getTowerHeightAt(true, to)<=heightAmZiel && !isRedPiece(to));
+            return isCellEmpty(to) || isGuardAt(false, to) || (isBluePiece(to) && !isGuardAt(true, to)) || (getTowerHeightAt(false, to) <= heightAmZiel && !isBluePiece(to));
+        } else {
+            return isCellEmpty(to) || isGuardAt(true, to) || (isRedPiece(to) && !isGuardAt(false, to)) || (getTowerHeightAt(true, to) <= heightAmZiel && !isRedPiece(to));
         }
     }
 
 
-    public int[] getGuardMoves2(boolean blau, int from) {
-        int[] movesTo   = {-1,-1,-1,-1};
+    public int[] getGuardMoves(boolean blau, int from) {
+        int[] movesTo = {-1, -1, -1, -1};
 
         //Bewegung Osten
-        if (from/7==(from+1)/7 && canGuardMoveToPosition(blau, from+1)) {
-            movesTo[0] = from+1;
+        if (from / 7 == (from + 1) / 7 && canGuardMoveToPosition(blau, from + 1)) {
+            movesTo[0] = from + 1;
         }
 
         //Bewegung Westen
-        if (from/7==(from-1)/7 && canGuardMoveToPosition(blau, from-1)) {
-            movesTo[1] = from-1;
+        if (from / 7 == (from - 1) / 7 && canGuardMoveToPosition(blau, from - 1)) {
+            movesTo[1] = from - 1;
         }
 
         //Bewegung Norden
-        if (from+7<48 && canGuardMoveToPosition(blau, from+7)) {
-            movesTo[2] = from+7;
+        if (from + 7 < 48 && canGuardMoveToPosition(blau, from + 7)) {
+            movesTo[2] = from + 7;
         }
 
         //Bewegung Süden
-        if (from-7>0 && canGuardMoveToPosition(blau, from-7)) {
-            movesTo[3] = from-7;
+        if (from - 7 > 0 && canGuardMoveToPosition(blau, from - 7)) {
+            movesTo[3] = from - 7;
         }
 
         return movesTo;
     }
 
-    public boolean canGuardMoveToPosition(boolean blau,  int to){
+    public boolean canGuardMoveToPosition(boolean blau, int to) {
         if (blau) {
             return isCellEmpty(to) || isGuardAt(false, to) || isRedPiece(to);
-        }else {
+        } else {
             return isCellEmpty(to) || isGuardAt(true, to) || isBluePiece(to);
         }
     }
 
 
-    public int[] selectMove2(boolean blau, int[] moves) {
+    public int[] selectMove(boolean blau, int[] moves) {
         int guardIndex = blau ? 0 : 8;     // BG = 0, RG = 8
         int baseIndex = blau ? 1 : 9;      // Startindex für Tower-Figuren
         int[] move = new int[3];
@@ -515,7 +537,7 @@ public class Bitboard {
         //System.out.println("Lääääääääääänge: "+moves.length);
         // Moves anzeigen
         System.out.println("Please enter the number of moves you would like to move: ");
-        printAllZugNotation(blau,getAllMoves2(blau));
+        printAllZugNotation(blau, getAllMoves(blau));
         int choice;
         do {
             System.out.print("Bitte Zahl eingeben (1-" + moves.length + "): ");
@@ -525,18 +547,18 @@ public class Bitboard {
                 scanner.next(); // Ungültige Eingabe überspringen
                 choice = -1;
             }
-        }while (choice < 0 || choice > moves.length || moves[choice] == -1);
+        } while (choice < 0 || choice > moves.length || moves[choice] == -1);
 
-        boolean isGuard = choice<=3;
+        boolean isGuard = choice <= 3;
         if (isGuard) {
-            move[0]= positions[guardIndex];
+            move[0] = positions[guardIndex];
             move[1] = moves[choice];
             move[2] = -1;
-        }else {
+        } else {
             int from = positions[baseIndex + (choice - 4) / 12];
-            int to= moves[choice];
+            int to = moves[choice];
             int heightAmZiel = getHeightAmZiel(from, to);
-            move[0]= from;
+            move[0] = from;
             move[1] = to;
             move[2] = heightAmZiel;
         }
@@ -545,22 +567,22 @@ public class Bitboard {
         return move;
     }
 
-    public int[] selectMove2OhneTerminal(boolean blau, int[] moves, int choice) {
+    public int[] selectMoveOhneTerminal(boolean blau, int[] moves, int choice) {
         int guardIndex = blau ? 0 : 8;     // BG = 0, RG = 8
         int baseIndex = blau ? 1 : 9;      // Startindex für Tower-Figuren
         int[] move = new int[3];
 
 
-        boolean isGuard = choice<=3;
+        boolean isGuard = choice <= 3;
         if (isGuard) {
-            move[0]= positions[guardIndex];
+            move[0] = positions[guardIndex];
             move[1] = moves[choice];
             move[2] = -1;
-        }else {
+        } else {
             int from = positions[baseIndex + (choice - 4) / 12];
-            int to= moves[choice];
+            int to = moves[choice];
             int heightAmZiel = getHeightAmZiel(from, to);
-            move[0]= from;
+            move[0] = from;
             move[1] = to;
             move[2] = heightAmZiel;
         }
@@ -572,13 +594,13 @@ public class Bitboard {
 
     public int getHeightAmZiel(int from, int to) {
         int heightAmZiel;
-        if (from/7==to/7){
-            if (from-to<0){
-                heightAmZiel = to-from;
-            }else {
-                heightAmZiel = from-to;
+        if (from / 7 == to / 7) {
+            if (from - to < 0) {
+                heightAmZiel = to - from;
+            } else {
+                heightAmZiel = from - to;
             }
-        }else {
+        } else {
             if (from - to < 0) {
                 heightAmZiel = (to - from) / 7;
             } else {
@@ -588,16 +610,41 @@ public class Bitboard {
         return heightAmZiel;
     }
 
+    //from, to, moved
+    public int[] getMove(boolean blau, int[] moves, int choice) {
+        int[] move = {-1, -1, -1};
+        int guardIndex = blau ? 0 : 8;     // BG = 0, RG = 8
+        int baseIndex = blau ? 1 : 9;      // Startindex für Tower-Figuren
+
+
+        boolean isGuard = choice <= 3;
+        if (isGuard) {
+            move[0] = positions[guardIndex];
+            move[1] = moves[choice];
+            move[2] = -1;
+        } else {
+            int from = positions[baseIndex + (choice - 4) / 12];
+            int to = moves[choice];
+            int heightAmZiel = getHeightAmZiel(from, to);
+            move[0] = from;
+            move[1] = to;
+            move[2] = heightAmZiel;
+        }
+
+        return move;
+    }
+
+
     public void makeMove2(int[] move) {
-        int from     = move[0];
-        int to       = move[1];
-        int moved    = move[2];        // Anzahl der zu ziehenden Türme
-        boolean isBlau      = isBluePiece(from);
+        int from = move[0];
+        int to = move[1];
+        int moved = move[2];        // Anzahl der zu ziehenden Türme
+        boolean isBlau = isBluePiece(from);
         boolean fromIsGuard = isGuardAt(isBlau, from);
 
-        int baseIdx     = isBlau ? B1 : R1;    // erster Tower-Index
-        int guardIdx    = isBlau ? BG : RG;    // Guard-Index
-        int oppBaseIdx  = isBlau ? R1 : B1;
+        int baseIdx = isBlau ? B1 : R1;    // erster Tower-Index
+        int guardIdx = isBlau ? BG : RG;    // Guard-Index
+        int oppBaseIdx = isBlau ? R1 : B1;
         int oppGuardIdx = isBlau ? RG : BG;
 
         if (fromIsGuard) {
@@ -605,20 +652,18 @@ public class Bitboard {
 
             if (isCellEmpty(to)) {
                 //Guard dort setzen
-                setPieceAt(guardIdx,to);
+                setPieceAt(guardIdx, to);
                 //Alten guard löschen
-                clearPieceAt(guardIdx,from);
-            }else {
-                int oppPiece =getPieceAt(!isBlau,to);
+                clearPieceAt(guardIdx, from);
+            } else {
+                int oppPiece = getPieceAt(!isBlau, to);
                 //Löschen Piece am ziel:
-                clearPieceAt(oppPiece,to);
+                clearPieceAt(oppPiece, to);
                 //Guard dort setzen
-                setPieceAt(guardIdx,to);
+                setPieceAt(guardIdx, to);
                 //Alten guard löschen
-                clearPieceAt(guardIdx,from);
+                clearPieceAt(guardIdx, from);
             }
-
-
 
 
         } else {
@@ -671,38 +716,79 @@ public class Bitboard {
         updatePositions();
     }
 
-    public int[] getMove(boolean blau, int[] moves, int choice) {
-        int[] move= {-1,-1,-1};
-        int guardIndex = blau ? 0 : 8;     // BG = 0, RG = 8
-        int baseIndex = blau ? 1 : 9;      // Startindex für Tower-Figuren
+
+/*
+    public void makeMove2(int[] move) {
+        int from     = move[0];
+        int to       = move[1];
+        int moved    = move[2];        // Anzahl der zu ziehenden Türme
+        boolean isBlau      = isBluePiece(from);
+        boolean isGuard = moved==-1;
+        int offset = isBlau ? 1 : 9;
 
 
-        boolean isGuard = choice<=3;
-        if (isGuard) {
-            move[0]= positions[guardIndex];
-            move[1] = moves[choice];
-            move[2] = -1;
+        //Guard
+        if (isGuard){
+            int guardPiece = isBlau ? BG: RG;
+            //1. Fall: Zielfeld leer
+            if (isCellEmpty(to)){
+                //Guard dort setzen
+                setPieceAt(guardPiece,to);
+                //Alten guard löschen
+                clearPieceAt(guardPiece,from);
+            }//2. Fall: Zielfeld Gegner
+            else {
+                int oppPiece = getPieceAt(!isBlau,to);
+                clearPieceAt(oppPiece,to);
+                //Guard dort setzen
+                setPieceAt(guardPiece,to);
+                //Alten guard löschen
+                clearPieceAt(guardPiece,from);
+            }
         }else {
-            int from = positions[baseIndex + (choice - 4) / 12];
-            int to= moves[choice];
-            int heightAmZiel = getHeightAmZiel(from, to);
-            move[0]= from;
-            move[1] = to;
-            move[2] = heightAmZiel;
+            int piece = getPieceAt(isBlau,from);
+            //1. Fall: Zielfeld leer
+            if (isCellEmpty(to)) {
+                //Tower dort setzen
+                setPieceAt(piece, to);
+                //Alten Tower löschen
+                clearPieceAt(piece, from);
+            //2. Fall: Verbündete Türme auf Feld
+            }else if(isPieceColor(to,isBlau)){
+                int friendPiece = getPieceAt(isBlau,to);
+                clearPieceAt(friendPiece,to);
+                //Setze neue Figur auf Zielfeld
+                setPieceAt(friendPiece+moved,to);
+                clearPieceAt(piece,from);
+                setPieceAt(piece-moved,from);
+            //3. Fall: Gegner auf Feld
+            }else {
+                int oppPiece = getPieceAt(!isBlau,to);
+                clearPieceAt(oppPiece,to);
+                setPieceAt(moved,to);
+                clearPieceAt(piece,from);
+                setPieceAt(piece-moved,from);
+            }
         }
 
-        return move;
+        // ——— Zug beenden ———
+        blauAmZug = !blauAmZug;
+        updateOccupancies();
+        updatePositions();
     }
 
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////                              Spielbewertung                                           ////////////
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ */
+
+
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// /////////                              Spielbewertung                                           ////////////
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     public int evaluateBoard(boolean blau) {
-        int blauBewertung = positionBewertung(true)+distanzZumGuardBewertung(true)+towerCountBewertung(true);
-        int redBewertung =  positionBewertung(false)+distanzZumGuardBewertung(false)+towerCountBewertung(false);
-        int res = blau ? blauBewertung-redBewertung : redBewertung-blauBewertung;
+        int blauBewertung = positionBewertung(true) + distanzZumGuardBewertung(true) + towerCountBewertung(true);
+        int redBewertung = positionBewertung(false) + distanzZumGuardBewertung(false) + towerCountBewertung(false);
+        int res = blau ? blauBewertung - redBewertung : redBewertung - blauBewertung;
         return res;
     }
 
@@ -721,13 +807,13 @@ public class Bitboard {
 
     public int distanzZumGuardBewertung(boolean blau) {
         int enemyGuardPosition = blau ? positions[RG] : positions[BG];
-        int score =0;
+        int score = 0;
 
         //Falls blau loop
         if (blau) {
-            for (int i=1; i <= 7; i++) {
-                if (positions[i]<0) continue;
-                switch (distanceBetweenFields(positions[i],enemyGuardPosition)){
+            for (int i = 1; i <= 7; i++) {
+                if (positions[i] < 0) continue;
+                switch (getDistance(positions[i], enemyGuardPosition)) {
                     case 1 -> score += 10;
                     case 2 -> score += 6;
                     case 3 -> score += 5;
@@ -735,10 +821,10 @@ public class Bitboard {
                     default -> score += 1;
                 }
             }
-        }else {
-            for (int i=9; i <= 15; i++) {
-                if (positions[i]<0) continue;
-                switch (distanceBetweenFields(positions[i],enemyGuardPosition)){
+        } else {
+            for (int i = 9; i <= 15; i++) {
+                if (positions[i] < 0) continue;
+                switch (getDistance(positions[i], enemyGuardPosition)) {
                     case 1 -> score += 10;
                     case 2 -> score += 6;
                     case 3 -> score += 5;
@@ -751,26 +837,25 @@ public class Bitboard {
         return score;
     }
 
-    public int distanceBetweenFields(int pos, int target){
-        int xDistance = Math.abs(target%7-pos%7);
-        int yDistance = Math.abs(pos-target)/7;
-        return xDistance+yDistance;
+    public int getDistance(int pos, int target) {
+        int xDistance = Math.abs(target % 7 - pos % 7);
+        int yDistance = Math.abs(pos - target) / 7;
+        return xDistance + yDistance;
     }
 
-    public int towerCountBewertung(boolean blau){
-        int score=0;
+    public int towerCountBewertung(boolean blau) {
+        int score = 0;
         if (blau) {
-            for (int i=1; i <= 7; i++) {
-                score += Long.bitCount(bitboard[i])*(i);
+            for (int i = 1; i <= 7; i++) {
+                score += Long.bitCount(bitboard[i]) * (i);
             }
-        }else {
-            for (int i=9; i <= 15; i++) {
-                score += Long.bitCount(bitboard[i])*(i-8);
+        } else {
+            for (int i = 9; i <= 15; i++) {
+                score += Long.bitCount(bitboard[i]) * (i - 8);
             }
         }
         return score;
     }
-
 
 
     public Bitboard deepCopy() {
@@ -793,19 +878,18 @@ public class Bitboard {
     }
 
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////                              Moves Ausgabe                                                ////////////
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// /////////                              Moves Ausgabe                                                ////////////
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     public String getZugNotation(boolean isGuard, int from, int to) {
         if (isGuard) {
             return indexToNotation(from) + "-" + indexToNotation(to);
-        }else {
+        } else {
             int heightAmZiel = getHeightAmZiel(from, to);
             return indexToNotation(from) + "-" + indexToNotation(to) + "-" + heightAmZiel;
         }
     }
-
 
     private String indexToNotation(int index) {
         int row = index / 7;          // Zeile (0 bis 6)
@@ -825,11 +909,11 @@ public class Bitboard {
 
             if (i < 4) {
                 // Guard-Züge
-                System.out.println(i+". "+ getZugNotation(true, positions[guardIndex], allMoves[i]));
+                System.out.println(i + ". " + getZugNotation(true, positions[guardIndex], allMoves[i]));
             } else {
                 // Tower-Züge
                 int figIndex = baseIndex + (i - 4) / 12;
-                System.out.println(i+". "+ getZugNotation(false, positions[figIndex], allMoves[i]));
+                System.out.println(i + ". " + getZugNotation(false, positions[figIndex], allMoves[i]));
             }
             size++;
         }
@@ -842,34 +926,50 @@ public class Bitboard {
      */
     private String pieceChar(int pieceIndex) {
         switch (pieceIndex) {
-            case BG: return "BG";
-            case RG: return "RG";
+            case BG:
+                return "BG";
+            case RG:
+                return "RG";
 
-            case B1: return "B1";
-            case R1: return "R1";
+            case B1:
+                return "B1";
+            case R1:
+                return "R1";
 
-            case B2: return "B2";
-            case R2: return "R2";
+            case B2:
+                return "B2";
+            case R2:
+                return "R2";
 
-            case B3: return "B3";
-            case R3: return "R3";
+            case B3:
+                return "B3";
+            case R3:
+                return "R3";
 
-            case B4: return "B4";
-            case R4: return "R4";
+            case B4:
+                return "B4";
+            case R4:
+                return "R4";
 
-            case B5: return "B5";
-            case R5: return "R5";
+            case B5:
+                return "B5";
+            case R5:
+                return "R5";
 
-            case B6: return "B6";
-            case R6: return "R6";
+            case B6:
+                return "B6";
+            case R6:
+                return "R6";
 
-            case B7: return "B7";
-            case R7: return "R7";
+            case B7:
+                return "B7";
+            case R7:
+                return "R7";
 
-            default:  return "?";
+            default:
+                return "?";
         }
     }
-
 
 
     /**
@@ -907,152 +1007,7 @@ public class Bitboard {
         System.out.println("  A  B  C  D  E  F  G");
     }
 
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////                              Benchmarks                                              ////////////
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    public static void benchmarkGetAllMovesStart(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        long startTime = System.nanoTime();
-        b.getAllMoves2(true);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------GetAllMovesStart------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-
-
-        startTime = System.nanoTime();
-        for (int i=1; i <= 10_000; i++) {
-            b.getAllMoves2(true);
-        }
-        endTime = System.nanoTime(); // Endzeit
-        duration = endTime - startTime; // Dauer in Nanosekunden
-        System.out.println("Dauer zur Findung aller möglichen Moves, 10.000 Ausführungen: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("----------------------------------------------------------------");
-        System.out.println();
-
-    }
-
-    public static void benchmarkGetAllMovesMidGame(){
-        Bitboard b = new Bitboard();
-        b.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
-
-        long startTime = System.nanoTime();
-        b.getAllMoves2(true);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------GetAllMovesMidGame------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-
-        startTime = System.nanoTime();
-        for (int i=1; i <= 10_000; i++) {
-            b.getAllMoves2(true);
-        }
-        endTime = System.nanoTime(); // Endzeit
-        duration = endTime - startTime; // Dauer in Nanosekunden
-        System.out.println("Dauer zur Findung aller möglichen Moves, 10.000 Ausführungen: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("----------------------------------------------------------------");
-        System.out.println();
-    }
-
-    public static void benchmarkGetAllMovesEndGame(){
-        Bitboard b = new Bitboard();
-        b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
-        b.printBoard();
-
-        long startTime = System.nanoTime();
-        b.getAllMoves2(false);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------GetAllMovesEndGame------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-
-        startTime = System.nanoTime();
-        for (int i=1; i <= 10_000; i++) {
-            b.getAllMoves2(false);
-        }
-        endTime = System.nanoTime(); // Endzeit
-        duration = endTime - startTime; // Dauer in Nanosekunden
-        System.out.println("Dauer zur Findung aller möglichen Moves, 10.000 Ausführungen: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("----------------------------------------------------------------");
-        System.out.println();
-    }
-
-    public static void KiVsKi(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        while (!b.gameOver){
-            b.printBoard();
-            System.out.println();
-            System.out.println();
-            if (b.blauAmZug){
-                System.out.println("Blau ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, true);
-                int[] bestMove = ai.findBestMove(b);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-
-
-            }else {
-                System.out.println("Rot ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, false);
-                int[] bestMove = ai.findBestMove(b);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-            }
-
-        }
-        b.printBoard();
-        if (b.blueWon){
-            System.out.println("Blau hat Gewonnen");
-        }else {
-            System.out.println("Rot hat Gewonnen");
-        }
-    }
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    ////////////                                 Main                                                  ////////////
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-    public static void main(String[] args) {
-//        benchmarkGetAllMovesStart();
-//        benchmarkGetAllMovesMidGame();
-//        benchmarkGetAllMovesEndGame();
-          //KiVsKi();
-        Bitboard b = new Bitboard();
-        //b.buildBoard("r1r11RG1r1r1/2r11r12/7/3r13/3b13/2b11b12/b1b11BG1b1b1 b");;
-        b.initPieceBitboards();
-        //b.buildBoard("r7RG5/7/7/7/7/7/5BGb7");
-//        b.printBoard();
-        //b.printAllZugNotation(false,b.getAllMoves2(false));
-        //System.out.println(b.positions[RG]);
-//        b.printAllZugNotation(true,b.getAllMoves2(true));
-        KiVsKi();
-    }
-
-
 
 
 }
 
-/*
-  A  B  C  D  E  F  G
-7 R1 R1 .  .  RG .  R2 7
-6 .  .  R1 .  R1 .  .  6
-5 .  .  .  R1 .  .  .  5
-4 .  .  .  .  .  .  .  4
-3 .  .  .  B1 .  .  .  3
-2 .  .  B1 .  B1 .  .  2
-1 B1 B1 .  .  BG B1 B1 1
-  A  B  C  D  E  F  G
- */

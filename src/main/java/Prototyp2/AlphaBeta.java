@@ -1,7 +1,5 @@
 package Prototyp2;
 
-import java.util.List;
-
 public class AlphaBeta {
     private final int maxDepth;
     private final boolean rootColor;
@@ -21,7 +19,7 @@ public class AlphaBeta {
         int bestValue = Integer.MIN_VALUE;
         int alpha = Integer.MIN_VALUE;
         int beta = Integer.MAX_VALUE;
-        int[] moves = board.getAllMoves2(rootColor);
+        int[] moves = board.getAllMoves(rootColor);
         for (int i=0; i<moves.length; i++) {
             if (moves[i]==-1)continue;
             Bitboard child = board.deepCopy();
@@ -46,7 +44,7 @@ public class AlphaBeta {
         }
 
         boolean currentColor = blau ? rootColor : !rootColor;
-        int[] moves = board.getAllMoves2(currentColor);
+        int[] moves = board.getAllMoves(currentColor);
         if (blau) {
             int maxEval = Integer.MIN_VALUE;
             for (int i = 0; i < moves.length; i++) {
@@ -99,7 +97,7 @@ public class AlphaBeta {
         }
 
         long nodes = 0;
-        int[] moves = board.getAllMoves2(color);
+        int[] moves = board.getAllMoves(color);
         for (int i = 0; i < moves.length; i++) {
             if (moves[i] == -1) continue;
             Bitboard child = board.deepCopy();

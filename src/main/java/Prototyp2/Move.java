@@ -1,4 +1,4 @@
-package Prototyp1;
+package Prototyp2;
 
 import java.util.List;
 import java.util.Scanner;
@@ -43,3 +43,4 @@ public class Move {
     }
 
 }
+
