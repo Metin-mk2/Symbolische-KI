@@ -30,7 +30,7 @@ public class Move {
     @Override
     public String toString() {
         if (is_Guard) {
-            return idxToSquare(from) + "-" + idxToSquare(to);
+            return idxToSquare(from) + "-" + idxToSquare(to)+ "-" +1;
         }else return idxToSquare(from) + "-" + idxToSquare(to) + "-" + moved;
     }
 

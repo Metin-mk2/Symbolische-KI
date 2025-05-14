@@ -7,6 +7,7 @@ public class AlphaBeta {
     private final boolean rootColor;
     private long nodesEvaluated;
 
+    long counter =0;
     public AlphaBeta(int maxDepth, boolean blau) {
         this.maxDepth = maxDepth;
         this.rootColor = blau;
@@ -87,7 +88,15 @@ public class AlphaBeta {
 
 
     public long perft(Bitboard board, int depth, boolean color) {
-        if (depth == 0) return 1;
+        // Wenn Spiel vorbei ist, behandeln wir das als Blatt – keine weiteren Züge,
+        // aber zählen diese Position einmal
+        if (board.gameOver) {
+            return 1;
+        }
+        // Und natürlich, wenn wir die Tiefe erreicht haben, ebenfalls Blatt
+        if (depth == 0) {
+            return 1;
+        }
 
         long nodes = 0;
         int[] moves = board.getAllMoves2(color);
@@ -100,6 +109,7 @@ public class AlphaBeta {
         }
         return nodes;
     }
+
 
     public void runPerft(Bitboard board, int maxDepth, boolean color) {
         System.out.println("Depth\tNodes");

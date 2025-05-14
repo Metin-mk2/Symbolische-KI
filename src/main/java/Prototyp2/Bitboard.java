@@ -3,6 +3,7 @@ package Prototyp2;
 
 import Prototyp1.Move;
 
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class Bitboard {
@@ -181,15 +182,21 @@ public class Bitboard {
         for (int i = RG; i <= R7; i++) {
             occR |= bitboard[i];
         }
-        if (bitboard[BG] == 0L) {
+
+        //Wurde blauer guard geschlagen oder ist roter Guard beim Castle
+        if (bitboard[BG] == 0L || positions[BG]==45) {
             blueWon = false;
             gameOver = true;
         }
 
-        if (bitboard[RG] == 0L) {
+
+        //Wurde roter guard geschlagen
+        if (bitboard[RG] == 0L|| positions[RG]==3) {
             blueWon = true;
             gameOver = true;
         }
+
+
 
 
         // Alle Figuren
@@ -366,12 +373,21 @@ public class Bitboard {
             allMoves[3] = guardMoves[3];
         }
 
-
+        boolean[] seen = new boolean[49];
         int moveIndex = 4;
         for (int i = startIndex; i <= startIndex + 6; i++) {
             int towerPosition = positions[i];
-
-
+            //Lebt tower noch?
+            if (towerPosition==-1){
+                moveIndex+=12;
+                continue;
+            }
+            //Schon gesehen
+            if (seen[towerPosition]){
+                moveIndex+=12;
+                continue;
+            }
+            seen[towerPosition]=true;
 
             int towerHeight = getTowerHeightAt(blau, towerPosition);
             int[] towerMoves = getTowerMoves2(blau, towerPosition, towerHeight);
@@ -765,12 +781,17 @@ public class Bitboard {
         b.occR = this.occR;
         b.occAll = this.occAll;
         b.blauAmZug = this.blauAmZug;
-        b.blueWon   = this.blueWon;
-        b.gameOver  = this.gameOver;
+        b.blueWon = this.blueWon;
+        b.gameOver = this.gameOver;
         b.blueGuardPos = this.blueGuardPos;
-        b.redGuardPos  = this.redGuardPos;
+        b.redGuardPos = this.redGuardPos;
+
+        // Test: identische Kopie?
+        assert Arrays.equals(this.bitboard, b.bitboard) : "bitboard nicht korrekt kopiert";
+        assert Arrays.equals(this.positions, b.positions) : "positions nicht korrekt kopiert";
         return b;
     }
+
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////                              Moves Ausgabe                                                ////////////
@@ -1009,11 +1030,14 @@ public class Bitboard {
 //        benchmarkGetAllMovesEndGame();
           //KiVsKi();
         Bitboard b = new Bitboard();
-        //b.buildBoard("r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1 r");;
+        //b.buildBoard("r1r11RG1r1r1/2r11r12/7/3r13/3b13/2b11b12/b1b11BG1b1b1 b");;
         b.initPieceBitboards();
-
-        AlphaBeta ai = new AlphaBeta(5,true);
-        ai.runPerft(b,6,true);
+        //b.buildBoard("r7RG5/7/7/7/7/7/5BGb7");
+//        b.printBoard();
+        //b.printAllZugNotation(false,b.getAllMoves2(false));
+        //System.out.println(b.positions[RG]);
+//        b.printAllZugNotation(true,b.getAllMoves2(true));
+        KiVsKi();
     }
 
 

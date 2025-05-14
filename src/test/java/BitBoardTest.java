@@ -6,9 +6,25 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+import static org.junit.jupiter.api.Assertions.fail;
 public class BitBoardTest {
 
     @Test
@@ -139,20 +155,40 @@ public class BitBoardTest {
 
 
     }
-
+//src/main/java/Prototyp2/test_daten.xlsx
     @Test
-    public void bewegungen() {
+    public void testFromExcel() {
+        try (InputStream inp = new FileInputStream("src/main/java/Prototyp2/test_daten.xlsx")) {
+            Workbook workbook = WorkbookFactory.create(inp);
+            Sheet sheet = workbook.getSheetAt(0);
+            for (Row row : sheet) {
+                if (row.getRowNum() == 0) continue;  // Kopfzeile überspringen
 
-        testGeneratedMoves2(
-                "3RG3/2r11r12/1r21r11r21/7/3b33/2b11b12/1b21BG3 b",
-                "B1-C1-1/B1-A1-1/B1-B2-1/B1-B3-2/C2-C1-1/C2-D2-1/C2-B2-1/C2-C3-1/E2-E1-1/E2-F2-1/E2-D2-1/E2-E3-1/D3-D2-1/D3-E3-1/D3-D4-1/D3-C3-1/D3-F3-2/D3-G3-3/D3-D5-2/D3-B3-2/D3-A3-3/D1-E1/D1-C1/D1-D2");
+                Cell fenCell = row.getCell(3, Row.MissingCellPolicy.RETURN_BLANK_AS_NULL);
+                Cell movesCell = row.getCell(5, Row.MissingCellPolicy.RETURN_BLANK_AS_NULL);
+                if (fenCell == null || movesCell == null) continue;
 
-        testGeneratedMoves2(
-                "3RG3/4r12/3r43/7/3b33/3b23/3BG3 r",
-                "D7-C7/D7-D6/D7-E7/E6-E7-1/E6-D6-1/E6-E5-1/E6-F6-1/D5-D6-1/D5-C5-1/D5-B5-2/D5-A5-3/D5-D4-1/D5-E5-1/D5-F5-2/D5-G5-3");
+                String fen = fenCell.getStringCellValue().trim();
+                String movesString = movesCell.getStringCellValue().trim();
 
+                // Board initialisieren
+                Prototyp2.Bitboard board = new Prototyp2.Bitboard();
+                board.buildBoard(fen);
 
-
+                // Test und im Fehlerfall Board ausgeben
+                try {
+                    testGeneratedMoves2(fen, movesString);
+                } catch (AssertionError e) {
+                    System.out.println("Fehler bei FEN: " + fen);
+                    board.printBoard();
+                    throw e;
+                }
+            }
+        } catch (IOException e) {
+            fail("Fehler beim Lesen der Excel-Datei: " + e.getMessage());
+        } catch (Exception e) {
+            fail("Unerwarteter Fehler: " + e.toString());
+        }
     }
 
     @Test
@@ -218,13 +254,13 @@ public class BitBoardTest {
         Prototyp2.Bitboard board = new Prototyp2.Bitboard();
         board.buildBoard(fen);
         boolean is_BlauAmZug = fen.charAt(fen.length() - 1) =='b';
-        String amZugString = is_BlauAmZug ? "Blau ist am Zug" : "Rot ist am Zug";
-        System.out.println(amZugString);
+        //String amZugString = is_BlauAmZug ? "Blau ist am Zug" : "Rot ist am Zug";
+        //System.out.println(amZugString);
         int[] moves = board.getAllMoves2(is_BlauAmZug); // Blau ist immer am Zug
-        board.printAllZugNotation(is_BlauAmZug, moves);
+        //board.printAllZugNotation(is_BlauAmZug, moves);
         ArrayList<Move> movesArrL= getAllZuegeArrayList(board,is_BlauAmZug,moves);
-        System.out.println(movesArrL);
-        System.out.println(movesArrL.size());
+//        System.out.println(movesArrL);
+//        System.out.println(movesArrL.size());
         Set<String> actualMoveSet = movesArrL.stream().map(Move::toString).collect(Collectors.toSet());
         Set<String> expectedMoveSet = parseMovesToSet(expectedMovesString);
 
