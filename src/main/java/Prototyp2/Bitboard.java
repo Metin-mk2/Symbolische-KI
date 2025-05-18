@@ -39,6 +39,22 @@ public class Bitboard {
             1, 1, 1, 1, 1, 1, 1
     };
 
+    public Bitboard deepCopy() {
+        Bitboard b = new Bitboard();
+        System.arraycopy(this.bitboard, 0, b.bitboard, 0, this.bitboard.length);
+        System.arraycopy(this.positions, 0, b.positions, 0, this.positions.length);
+        b.occB = this.occB;
+        b.occR = this.occR;
+        b.occAll = this.occAll;
+        b.blauAmZug = this.blauAmZug;
+        b.blueWon = this.blueWon;
+        b.gameOver = this.gameOver;
+        b.blueGuardPos = this.blueGuardPos;
+        b.redGuardPos = this.redGuardPos;
+
+
+        return b;
+    }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////                              Hilfsfunktionen                                          ////////////
@@ -610,7 +626,12 @@ public class Bitboard {
         return heightAmZiel;
     }
 
-    //from, to, moved
+    /**@return array länge 3 mit:
+     * [0] from
+     * [1] to
+     * [2] moved -> Höhe des Turms auf Ziel ohne Betrachtung freundlicher Türme
+     * Falls Guard, dann [2]=-1
+     * */
     public int[] getMove(boolean blau, int[] moves, int choice) {
         int[] move = {-1, -1, -1};
         int guardIndex = blau ? 0 : 8;     // BG = 0, RG = 8
@@ -858,24 +879,7 @@ public class Bitboard {
     }
 
 
-    public Bitboard deepCopy() {
-        Bitboard b = new Bitboard();
-        System.arraycopy(this.bitboard, 0, b.bitboard, 0, this.bitboard.length);
-        System.arraycopy(this.positions, 0, b.positions, 0, this.positions.length);
-        b.occB = this.occB;
-        b.occR = this.occR;
-        b.occAll = this.occAll;
-        b.blauAmZug = this.blauAmZug;
-        b.blueWon = this.blueWon;
-        b.gameOver = this.gameOver;
-        b.blueGuardPos = this.blueGuardPos;
-        b.redGuardPos = this.redGuardPos;
 
-        // Test: identische Kopie?
-        assert Arrays.equals(this.bitboard, b.bitboard) : "bitboard nicht korrekt kopiert";
-        assert Arrays.equals(this.positions, b.positions) : "positions nicht korrekt kopiert";
-        return b;
-    }
 
 
     /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////

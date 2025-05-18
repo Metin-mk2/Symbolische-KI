@@ -91,7 +91,7 @@ public class AlphaBeta {
         if (board.gameOver) {
             return 1;
         }
-        // Und natürlich, wenn wir die Tiefe erreicht haben, ebenfalls Blatt
+        // Max Tiefe erreicht
         if (depth == 0) {
             return 1;
         }
