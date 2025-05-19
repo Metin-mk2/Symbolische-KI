@@ -454,7 +454,7 @@ public class Benchmarks{
 ////////////                              Main                                                     ////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-        KiVsKi();
+        KiVsHumanTimeControlled();
 
 }
 

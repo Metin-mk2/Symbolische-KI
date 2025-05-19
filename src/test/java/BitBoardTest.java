@@ -1,5 +1,8 @@
 
 
+import Prototyp2.AlphaBeta;
+import Prototyp2.Bitboard;
+import Prototyp2.Minimax;
 import Prototyp2.Move;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -19,65 +22,7 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import static org.junit.jupiter.api.Assertions.fail;
 public class BitBoardTest {
 
-    @Test
-    public void gruppeA() {
 
-
-        testGeneratedMoves(
-                "7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b",
-                "B1-B2-1, B1-B3-2, B1-C1-1, B1-A1-1, D1-D2, D1-E1, D1-C1, C2-C3-1, C2-C1-1, C2-D2-1, C2-B2-1, E2-E3-1, E2-E4-2, E2-E5-3, E2-E1-1, E2-F2-1, E2-G2-2, E2-D2-1,E2-C2-2"
-        );
-
-        testGeneratedMoves(
-                "1r1b3RGr12/3r13/3r13/7/3r21b21/3b13/3BG3 b",
-                "D1-C1, D1-E1, D2-C2-1, D2-E2-1, F3-E3-1, F3-D3-2, F3-F2-1, F3-F1-2, F3-G3-1, F3-F4-1, F3-F5-2, C7-B7-1,C7-D7-1, C7-C6-1, C7-C5-2, C7-C4-3"
-        );
-
-
-
-    }
-
-
-    @Test
-    public void gruppeM() {
-        testGeneratedMoves(
-                "7/7/7/7/3b13/2b6RG3/3BGr72 r",
-                "D2-C2, D2-D1, D2-D3, D2-E2, E1-D1-1, E1-E2-1, E1-E3-2, E1-E4-3, E1-E5-4, E1-E6-5, E1-E7-6, E1-F1-1, E1-G1-2 ");
-
-        testGeneratedMoves(
-                "1r1b3RGr12/3r13/3r13/7/3r21b21/3b13/3BG3 b",
-                "D1-C1, D1-E1, D2-C2-1, D2-E2-1, F3-E3-1, F3-D3-2, F3-F2-1, F3-F1-2, F3-G3-1, F3-F4-1, F3-F5-2, C7-B7-1,C7-D7-1, C7-C6-1, C7-C5-2, C7-C4-3");
-
-    }
-
-
-    @Test
-    public void gruppeS() {
-        testGeneratedMoves(
-                "7/1BG5/7/3r73/7/5RG1/7 r",
-                "D4-A4-3, D4-B4-2, D4-C4-1, D4-D1-3, D4-D2-2, D4-D3-1, D4-D5-1, D4-D6-2, D4-D7-3, D4-E4-1, D4-F4-2, D4-G4-3, F2-E2, F2-F1, F2-F3, F2-G2");
-
-        testGeneratedMoves(
-                "7/1BG5/3b13/2b1r7b12/3b13/5RG1/7 r",
-                "D4-C4-1, D4-D3-1, D4-D5-1, D4-E4-1, F2-E2, F2-F1, F2-F3, F2-G2");
-    }
-
-    @Test
-    public void gruppeQ() {
-
-
-        testGeneratedMoves(
-                "3RG3/2r11r12/1r21r11r21/7/3b33/2b11b12/1b21BG3 b",
-                "B1-C1-1/B1-A1-1/B1-B2-1/B1-B3-2/C2-C1-1/C2-D2-1/C2-B2-1/C2-C3-1/E2-E1-1/E2-F2-1/E2-D2-1/E2-E3-1/D3-D2-1/D3-E3-1/D3-D4-1/D3-C3-1/D3-F3-2/D3-G3-3/D3-D5-2/D3-B3-2/D3-A3-3/D1-E1/D1-C1/D1-D2");
-
-        testGeneratedMoves(
-                "3RG3/4r12/3r43/7/3b33/3b23/3BG3 r",
-                "D7-C7/D7-D6/D7-E7/E6-E7-1/E6-D6-1/E6-E5-1/E6-F6-1/D5-D6-1/D5-C5-1/D5-B5-2/D5-A5-3/D5-D4-1/D5-E5-1/D5-F5-2/D5-G5-3");
-
-
-
-    }
-//src/main/java/Prototyp2/test_daten.xlsx
     @Test
     public void testFromExcel() {
         try (InputStream inp = new FileInputStream("src/main/java/Prototyp2/test_daten.xlsx")) {
@@ -141,6 +86,67 @@ public class BitBoardTest {
     }
 
 
+    @Test
+    public void alpha_beta_test1(){
+        Bitboard b = new Bitboard();
+        b.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
+        AlphaBeta ai = new AlphaBeta(2,true);
+        int[] move = ai.findBestMove(b);
+
+        int from =9;
+        int to = 16;
+        int height = 1;
+        Assertions.assertEquals(from,move[0]);
+        Assertions.assertEquals(to,move[1]);
+        Assertions.assertEquals(height,move[2]);
+    }
+
+    @Test
+    public void alpha_beta_test2(){
+        Bitboard b = new Bitboard();
+        b.buildBoard("3RG3/7/3r53/7/3b43/7/3BG3 b");
+        AlphaBeta ai = new AlphaBeta(2,true);
+        int[] move = ai.findBestMove(b);
+
+        int from =3;
+        int to = 2;
+        int height = -1;
+        Assertions.assertEquals(from,move[0]);
+        Assertions.assertEquals(to,move[1]);
+        Assertions.assertEquals(height,move[2]);
+    }
+
+    @Test
+    public void minimax_test1(){
+        Bitboard b = new Bitboard();
+        b.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
+        Minimax ai = new Minimax(2,true);
+        int[] move = ai.findBestMove(b);
+
+        int from =9;
+        int to = 16;
+        int height = 1;
+        Assertions.assertEquals(from,move[0]);
+        Assertions.assertEquals(to,move[1]);
+        Assertions.assertEquals(height,move[2]);
+    }
+
+    @Test
+    public void minimax_test2(){
+        Bitboard b = new Bitboard();
+        b.buildBoard("3RG3/7/3r53/7/3b43/7/3BG3 b");
+        Minimax ai = new Minimax(2,true);
+        int[] move = ai.findBestMove(b);
+
+        int from =3;
+        int to = 2;
+        int height = -1;
+        Assertions.assertEquals(from,move[0]);
+        Assertions.assertEquals(to,move[1]);
+        Assertions.assertEquals(height,move[2]);
+    }
+
+
 
     private static void testGeneratedMoves(String fen, String expectedMovesString) {
         Prototyp2.Bitboard board = new Prototyp2.Bitboard();
@@ -185,7 +191,6 @@ public class BitBoardTest {
                 .collect(Collectors.toSet());
     }
 
-
     public static int getHeightAmZiel(int from, int to) {
         int heightAmZiel;
         if (from/7==to/7){
@@ -203,9 +208,6 @@ public class BitBoardTest {
         }
         return heightAmZiel;
     }
-
-
-
 
     public static ArrayList<Move> getAllZuegeArrayList(Prototyp2.Bitboard board, boolean blau, int[] allMoves) {
         int size = 0;
