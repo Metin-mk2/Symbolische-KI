@@ -14,6 +14,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     // Apache POI für Excel-Verarbeitung
     testImplementation("org.apache.poi:poi-ooxml:5.2.3")
+    implementation("com.google.code.gson:gson:2.10.1")
+    implementation("org.projectlombok:lombok:1.18.38")
 }
 
 tasks.test {

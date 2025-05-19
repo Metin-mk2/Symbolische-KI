@@ -807,26 +807,83 @@ public class Bitboard {
     /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     public int evaluateBoard(boolean blau) {
-        int blauBewertung = positionBewertung(true) + distanzZumGuardBewertung(true) + towerCountBewertung(true);
-        int redBewertung = positionBewertung(false) + distanzZumGuardBewertung(false) + towerCountBewertung(false);
+        int blauBewertung = materialBewertung(true) + turmPotenzBewertung(true)
+                + positionBewertung(true) + distanzZumGuardBewertung(true) + turmLinienBonus(true) + guardZielDistanzBonus(true);
+
+        int redBewertung =  materialBewertung(false) + turmPotenzBewertung(false)
+        +positionBewertung(false) + distanzZumGuardBewertung(false) + turmLinienBonus(false) + guardZielDistanzBonus(false);
+
         int res = blau ? blauBewertung - redBewertung : redBewertung - blauBewertung;
         return res;
     }
 
-    public int positionBewertung(boolean blau) {
+
+    /** Material Bewertungen
+     * 1. Anzahl der Soldaten
+     * 1. Grundwert für Wächter
+     * 2. Höhe der Turmstape (h^2)
+     * */
+    public int materialBewertung(boolean blau) {
+        int score = 0;
+
+        if (blau) {
+            for (int i = 1; i <= 7; i++) { // Soldat Wert
+                if (positions[i] >= 0) {
+                    score += 10;
+                }
+            }
+            if (positions[BG] >= 0) { // General Wert
+                score += 100000;
+            }
+
+        } else {
+            for (int i = 9; i <= 15; i++) {
+                if (positions[i] >= 0) {
+                    score += 10;
+                }
+            }
+            if (positions[RG] >= 0) {
+                score += 10000;
+            }
+        }
+
+        return score;
+    }
+
+    public int turmPotenzBewertung(boolean blau) {
+        int score = 0;
+        int base = blau ? B1 : R1; // B1/R1 sind die Indizes der Höhe-1-Stapel im bitboard
+
+        for (int h = 2; h <= 4; h++) {
+            long layer = bitboard[base + (h - 1)]; // Zugriff auf Höhe h
+            int count = Long.bitCount(layer);      // Anzahl der Türme mit Höhe h
+            score += count * h * h * 10;        // Potenz: h²
+        }
+
+        return score;
+    }
+
+
+    /** Position Bewertungen
+     * 1. Figuren die näher am Zentrum des Spielbretts sind haben mehr Kontrolle.
+     * 2. Je näher die Spielsteine zum gegnerischen oder eigenen Guard, desto besser (Manhattan-Distanz).
+     * 3. Turm auf gleicher Spalte oder Linie des gegnerischen Wächters steht
+     * 4. Nähe des Wächters zum Zielfeld
+     * */
+    public int positionBewertung(boolean blau) { // Zentrumsbesitz
         long towers = blau ? occB : occR;
         int score = 0;
 
         while (towers != 0) {
             int pos = Long.numberOfTrailingZeros(towers);
-            score += POSITION_WEIGHTS[pos];
+            score += POSITION_WEIGHTS[pos] * 3;
             towers &= towers - 1; // Entfernt niedrigstes gesetztes Bit
         }
 
         return score;
     }
 
-    public int distanzZumGuardBewertung(boolean blau) {
+    public int distanzZumGuardBewertung(boolean blau) { // Manhattan Distance
         int enemyGuardPosition = blau ? positions[RG] : positions[BG];
         int score = 0;
 
@@ -857,26 +914,67 @@ public class Bitboard {
 
         return score;
     }
-
     public int getDistance(int pos, int target) {
         int xDistance = Math.abs(target % 7 - pos % 7);
         int yDistance = Math.abs(pos - target) / 7;
         return xDistance + yDistance;
     }
 
-    public int towerCountBewertung(boolean blau) {
+    public int turmLinienBonus(boolean blau) {
         int score = 0;
-        if (blau) {
-            for (int i = 1; i <= 7; i++) {
-                score += Long.bitCount(bitboard[i]) * (i);
-            }
-        } else {
-            for (int i = 9; i <= 15; i++) {
-                score += Long.bitCount(bitboard[i]) * (i - 8);
-            }
+        int enemyGuardPos = blau ? positions[RG] : positions[BG];
+        int guardX = enemyGuardPos % 7;
+        int guardY = enemyGuardPos / 7;
+
+        long towers = blau ? occB : occR;
+
+        // General ignorieren (BG oder RG entfernen)
+        int generalIndex = blau ? BG : RG;
+        int generalPos = positions[generalIndex];
+        if (generalPos >= 0) {
+            towers &= ~(1L << generalPos); // Bit für General-Position löschen
         }
+
+        // Alle Türme durchgehen
+        while (towers != 0) {
+            int pos = Long.numberOfTrailingZeros(towers);
+            int x = pos % 7;
+            int y = pos / 7;
+
+            if (x == guardX || y == guardY) {
+                score += 5; // Bonus für Linie oder Spalte
+            }
+
+            towers &= towers - 1; // Nächstes gesetztes Bit
+        }
+
         return score;
     }
+
+    public int guardZielDistanzBonus(boolean blau) {
+        int guardPos = blau ? positions[BG] : positions[RG];
+        if (guardPos < 0) return 0; // Wächter ist tot
+
+        int ziel = blau ? 45 : 3;
+
+        if (guardPos == ziel) {
+            return 100000; // Ziel erreicht → Maximaler Bonus
+        }
+
+        int guardX = guardPos % 7;
+        int guardY = guardPos / 7;
+
+        int zielX = ziel % 7;
+        int zielY = ziel / 7;
+
+        int distanz = Math.abs(guardX - zielX) + Math.abs(guardY - zielY); // Manhattan-Distanz
+
+        // Bonus: Je näher der Wächter am Ziel, desto höher der Bonus
+        int bonus = Math.max(0, 40 / distanz);
+
+        return bonus;
+    }
+
 
 
 

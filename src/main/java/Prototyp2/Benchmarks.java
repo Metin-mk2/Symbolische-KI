@@ -6,6 +6,8 @@ public class Benchmarks{
 ////////////                              Benchmarks                                              ////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    static final String midGame="7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b";
+    static final String endGame = "3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r";
     public static void benchmarkGetAllMovesStart(){
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
@@ -224,6 +226,53 @@ public class Benchmarks{
         System.out.println("Bester Zug: "+b.getZugNotation(false,move[0],move[1]));
     }
 
+    public static void benchmarkEvaluateBoardStart(){
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        long startTime = System.nanoTime();
+        b.evaluateBoard(true);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+
+        System.out.println("------------------------BenchmarkEvaluateBoardStart------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
+
+    public static void benchmarkEvaluateBoardMidGame(){
+        Bitboard b = new Bitboard();
+        b.buildBoard(midGame);
+
+        long startTime = System.nanoTime();
+        b.evaluateBoard(true);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+
+        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
+
+    public static void benchmarkEvaluateBoardEndGame(){
+        Bitboard b = new Bitboard();
+        b.buildBoard(endGame);
+
+        long startTime = System.nanoTime();
+        b.evaluateBoard(false);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+
+        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
 
     public static void getPerft(int depth){
         Bitboard b = new Bitboard();
@@ -241,14 +290,19 @@ public class Benchmarks{
         //getPerftCustomBoard("RG2b22r1/2r11r12/3r33/7/b22b13/2b11b12/3BG3 r");
         //getPerft();
         //getPerftCustomBoard("r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1 r",5);
-        getPerftCustomBoard("7/7/4b22/7/2RGr1r12/4BG2/7 b",5);
-        getPerftCustomBoard("3RG1r21/4r32/7/r22b13/7/3b23/1b21BGb12 b",5);
-        Bitboard b = new Bitboard();
-        b.buildBoard("RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r");
-        b.printBoard();
+//        getPerftCustomBoard("7/7/4b22/7/2RGr1r12/4BG2/7 b",5);
+//        getPerftCustomBoard("3RG1r21/4r32/7/r22b13/7/3b23/1b21BGb12 b",5);
+//        Bitboard b = new Bitboard();
+//        b.buildBoard("RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r");
+//        b.printBoard();
+//
+//        String boardFEN = "RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r";
+//        getPerftCustomBoard(boardFEN,5);
 
-        String boardFEN = "RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r";
-        getPerftCustomBoard(boardFEN,5);
+        benchmarkEvaluateBoardStart();
+        benchmarkEvaluateBoardMidGame();
+        benchmarkEvaluateBoardEndGame();
+        KiVsKi();
 
 
 }

@@ -1,6 +1,7 @@
 package Prototyp2;
 
 public class AlphaBeta {
+
     private final int maxDepth;
     private final boolean rootColor;
     private long nodesEvaluated;
