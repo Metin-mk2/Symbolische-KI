@@ -163,6 +163,15 @@ public class Bitboard {
     }
 
 
+    public int countPieces(){
+        int counter =0;
+        for (int pos : positions){
+            if (pos>=0){
+                counter++;
+            }
+        }
+        return counter;
+    }
     /**
      * Prüft, ob ein Feld leer ist
      */
@@ -738,68 +747,7 @@ public class Bitboard {
     }
 
 
-/*
-    public void makeMove2(int[] move) {
-        int from     = move[0];
-        int to       = move[1];
-        int moved    = move[2];        // Anzahl der zu ziehenden Türme
-        boolean isBlau      = isBluePiece(from);
-        boolean isGuard = moved==-1;
-        int offset = isBlau ? 1 : 9;
 
-
-        //Guard
-        if (isGuard){
-            int guardPiece = isBlau ? BG: RG;
-            //1. Fall: Zielfeld leer
-            if (isCellEmpty(to)){
-                //Guard dort setzen
-                setPieceAt(guardPiece,to);
-                //Alten guard löschen
-                clearPieceAt(guardPiece,from);
-            }//2. Fall: Zielfeld Gegner
-            else {
-                int oppPiece = getPieceAt(!isBlau,to);
-                clearPieceAt(oppPiece,to);
-                //Guard dort setzen
-                setPieceAt(guardPiece,to);
-                //Alten guard löschen
-                clearPieceAt(guardPiece,from);
-            }
-        }else {
-            int piece = getPieceAt(isBlau,from);
-            //1. Fall: Zielfeld leer
-            if (isCellEmpty(to)) {
-                //Tower dort setzen
-                setPieceAt(piece, to);
-                //Alten Tower löschen
-                clearPieceAt(piece, from);
-            //2. Fall: Verbündete Türme auf Feld
-            }else if(isPieceColor(to,isBlau)){
-                int friendPiece = getPieceAt(isBlau,to);
-                clearPieceAt(friendPiece,to);
-                //Setze neue Figur auf Zielfeld
-                setPieceAt(friendPiece+moved,to);
-                clearPieceAt(piece,from);
-                setPieceAt(piece-moved,from);
-            //3. Fall: Gegner auf Feld
-            }else {
-                int oppPiece = getPieceAt(!isBlau,to);
-                clearPieceAt(oppPiece,to);
-                setPieceAt(moved,to);
-                clearPieceAt(piece,from);
-                setPieceAt(piece-moved,from);
-            }
-        }
-
-        // ——— Zug beenden ———
-        blauAmZug = !blauAmZug;
-        updateOccupancies();
-        updatePositions();
-    }
-
-
- */
 
 
     /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////

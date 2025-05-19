@@ -8,6 +8,11 @@ public class Benchmarks{
 
     static final String midGame="7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b";
     static final String endGame = "3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r";
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              Move-Benchmarks                                         ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     public static void benchmarkGetAllMovesStart(){
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
@@ -83,51 +88,70 @@ public class Benchmarks{
         System.out.println();
     }
 
-    public static void benchmarkMinimaxStart(){
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              Alpha-Beta-Benchmarks                                    ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    public static void benchmarkAlphaBetaStart(int depth){
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
         b.printBoard();
         boolean blau = true; // oder false für rote KI
-        long startTime = System.nanoTime();
-        int maxDepth = 5;
-        AlphaBeta ai = new AlphaBeta(maxDepth, blau);
-        int[] bestMove = ai.findBestMove(b);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
+
 
         System.out.println("------------------------MinimaxStart------------------------");
-        System.out.println("Dauer Minimax, mit Tiefe "+maxDepth+" : " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("Best Move: " + bestMove);
-        System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
+
+
+        for (int i=1;i<=depth;i++){
+            for (int v =0; v<100;v++){
+                v++;
+            }
+            long startTime = System.nanoTime();
+            AlphaBeta ai = new AlphaBeta(i, blau);
+            int[] bestMove = ai.findBestMove(b);
+            long endTime = System.nanoTime(); // Endzeit
+            long duration = endTime - startTime; // Dauer in Nanosekunden
+            System.out.println("Dauer Minimax, mit Tiefe "+i+" : " + duration + " Nanosekunden");
+            System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
+            System.out.println("Best Move: " + bestMove);
+            System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
+            System.out.println();
+            System.out.println();
+        }
+
         System.out.println("----------------------------------------------------------------");
         System.out.println();
-
     }
 
-    public static void benchmarkMinimaxMidGame(){
+    public static void benchmarkAlphaBetaMidGame(int depth){
         Bitboard b = new Bitboard();
         b.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
         b.printBoard();
         boolean blau = true; // oder false für rote KI
-        long startTime = System.nanoTime();
-        int maxDepth = 5;
-        AlphaBeta ai = new AlphaBeta(maxDepth, blau);
-        int[] bestMove = ai.findBestMove(b);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
+
 
         System.out.println("------------------------MinimaxMidGame------------------------");
-        System.out.println("Dauer Minimax, mit Tiefe "+maxDepth+" : " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("Best Move: " + bestMove);
-        System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
+
+
+        for (int i=1;i<=depth;i++){
+            long startTime = System.nanoTime();
+            AlphaBeta ai = new AlphaBeta(i, blau);
+            int[] bestMove = ai.findBestMove(b);
+            long endTime = System.nanoTime(); // Endzeit
+            long duration = endTime - startTime; // Dauer in Nanosekunden
+            System.out.println("Dauer Minimax, mit Tiefe "+i+" : " + duration + " Nanosekunden");
+            System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
+            System.out.println("Best Move: " + bestMove);
+            System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
+            System.out.println();
+            System.out.println();
+        }
+
         System.out.println("----------------------------------------------------------------");
         System.out.println();
 
     }
 
-    public static void benchmarkMinimaxEndGame(){
+    public static void benchmarkAlphaBetaEndGame(){
         Bitboard b = new Bitboard();
         b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
         b.printBoard();
@@ -148,6 +172,227 @@ public class Benchmarks{
 
     }
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              Evaluate-Board-Benchmarks                                ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    public static void benchmarkEvaluateBoardStart(){
+    Bitboard b = new Bitboard();
+    b.initPieceBitboards();
+
+    long startTime = System.nanoTime();
+    b.evaluateBoard(true);
+    long endTime = System.nanoTime(); // Endzeit
+    long duration = endTime - startTime; // Dauer in Nanosekunden
+
+    System.out.println("------------------------BenchmarkEvaluateBoardStart------------------------");
+    System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+    System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+    System.out.println("---------------------------------------------------------------------------");
+    System.out.println();
+}
+
+    public static void benchmarkEvaluateBoardMidGame(){
+        Bitboard b = new Bitboard();
+        b.buildBoard(midGame);
+
+        long startTime = System.nanoTime();
+        b.evaluateBoard(true);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+
+        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
+
+    public static void benchmarkEvaluateBoardEndGame(){
+        Bitboard b = new Bitboard();
+        b.buildBoard(endGame);
+
+        long startTime = System.nanoTime();
+        b.evaluateBoard(false);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+
+        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              KI-Matches                                               ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Beide Spieler sind KI
+     * Keine Zeitbegrenzung
+     * */
+    public static void KiVsKi(){
+    Bitboard b = new Bitboard();
+    b.initPieceBitboards();
+
+    while (!b.gameOver){
+        b.printBoard();
+        System.out.println();
+        System.out.println();
+        if (b.blauAmZug){
+            System.out.println("Blau ist am Zug");
+            AlphaBeta ai = new AlphaBeta(7, true);
+            int[] bestMove = ai.findBestMove(b);
+            System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+            b.makeMove2(bestMove);
+
+
+        }else {
+            System.out.println("Rot ist am Zug");
+            AlphaBeta ai = new AlphaBeta(7, false);
+            int[] bestMove = ai.findBestMove(b);
+            System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+            b.makeMove2(bestMove);
+        }
+
+    }
+    b.printBoard();
+    if (b.blueWon){
+        System.out.println("Blau hat Gewonnen");
+    }else {
+        System.out.println("Rot hat Gewonnen");
+    }
+}
+
+    /**
+     * Beide Spieler sind KI
+     * Zeitbegrenzung auf 2min jeweils pro Spieler
+     * */
+    public static void KiVsKiTimeControlled() {
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        long totalTimePerSide = 120_000_000_000L; // 2 Minuten in Nanosekunden
+        long blueTimeLeft = totalTimePerSide;
+        long redTimeLeft = totalTimePerSide;
+
+        while (!b.gameOver) {
+            b.printBoard();
+            System.out.println();
+
+            if (b.blauAmZug) {
+                System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
+                AlphaBeta ai = new AlphaBeta(7, true);
+
+                long startTime = System.nanoTime();
+                int[] bestMove = ai.findBestMove(b, blueTimeLeft);
+                long timeTaken = System.nanoTime() - startTime;
+                blueTimeLeft -= timeTaken;
+
+                if (blueTimeLeft <= 0) {
+                    System.out.println("Blau ist die Zeit ausgegangen. Rot gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+
+            } else {
+                System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
+                AlphaBeta ai = new AlphaBeta(7, false);
+
+                long startTime = System.nanoTime();
+                int[] bestMove = ai.findBestMove(b, redTimeLeft);
+                long timeTaken = System.nanoTime() - startTime;
+                redTimeLeft -= timeTaken;
+
+                if (redTimeLeft <= 0) {
+                    System.out.println("Rot ist die Zeit ausgegangen. Blau gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+        }
+
+        b.printBoard();
+        if (!b.gameOver) return; // Partie wurde durch Zeitabbruch beendet
+
+        if (b.blueWon) {
+            System.out.println("Blau hat gewonnen");
+        } else {
+            System.out.println("Rot hat gewonnen");
+        }
+    }
+
+
+    /**
+     * KI gegen Client mit User-input
+     * Zeitbegrenzung auf 2min jeweils pro Spieler
+     * */
+    public static void KiVsHumanTimeControlled() {
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        long totalTimePerSide = 120_000_000_000L; // 2 Minuten in Nanosekunden
+        long blueTimeLeft = totalTimePerSide;
+        long redTimeLeft = totalTimePerSide;
+
+        while (!b.gameOver) {
+            b.printBoard();
+            System.out.println();
+
+            if (b.blauAmZug) {
+                System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
+
+
+                long startTime = System.nanoTime();
+                int[] bestMove = b.selectMove(true,b.getAllMoves(true));
+                long timeTaken = System.nanoTime() - startTime;
+                blueTimeLeft -= timeTaken;
+
+                if (blueTimeLeft <= 0) {
+                    System.out.println("Blau ist die Zeit ausgegangen. Rot gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+
+            } else {
+                System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
+                AlphaBeta ai = new AlphaBeta(7, false);
+
+                long startTime = System.nanoTime();
+                int[] bestMove = ai.findBestMove(b, redTimeLeft);
+                long timeTaken = System.nanoTime() - startTime;
+                redTimeLeft -= timeTaken;
+
+                if (redTimeLeft <= 0) {
+                    System.out.println("Rot ist die Zeit ausgegangen. Blau gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+        }
+
+        b.printBoard();
+        if (!b.gameOver) return; // Partie wurde durch Zeitabbruch beendet
+
+        if (b.blueWon) {
+            System.out.println("Blau hat gewonnen");
+        } else {
+            System.out.println("Rot hat gewonnen");
+        }
+    }
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              Kleine Benchmarks                                        ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void testAI(String board){
         Bitboard b = new Bitboard();
         b.buildBoard(board);
@@ -182,39 +427,6 @@ public class Benchmarks{
         System.out.println();
     }
 
-    public static void KiVsKi(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        while (!b.gameOver){
-            b.printBoard();
-            System.out.println();
-            System.out.println();
-            if (b.blauAmZug){
-                System.out.println("Blau ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, true);
-                int[] bestMove = ai.findBestMove(b);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-
-
-            }else {
-                System.out.println("Rot ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, false);
-                int[] bestMove = ai.findBestMove(b);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-            }
-
-        }
-        b.printBoard();
-        if (b.blueWon){
-            System.out.println("Blau hat Gewonnen");
-        }else {
-            System.out.println("Rot hat Gewonnen");
-        }
-    }
-
     public static void getPerftCustomBoard(String board, int depth){
         Bitboard b = new Bitboard();
         b.buildBoard(board);
@@ -224,54 +436,6 @@ public class Benchmarks{
         ai.runPerft(b,depth,blau);
         int[] move = ai.findBestMove(b);
         System.out.println("Bester Zug: "+b.getZugNotation(false,move[0],move[1]));
-    }
-
-    public static void benchmarkEvaluateBoardStart(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        long startTime = System.nanoTime();
-        b.evaluateBoard(true);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------BenchmarkEvaluateBoardStart------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("---------------------------------------------------------------------------");
-        System.out.println();
-    }
-
-    public static void benchmarkEvaluateBoardMidGame(){
-        Bitboard b = new Bitboard();
-        b.buildBoard(midGame);
-
-        long startTime = System.nanoTime();
-        b.evaluateBoard(true);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("---------------------------------------------------------------------------");
-        System.out.println();
-    }
-
-    public static void benchmarkEvaluateBoardEndGame(){
-        Bitboard b = new Bitboard();
-        b.buildBoard(endGame);
-
-        long startTime = System.nanoTime();
-        b.evaluateBoard(false);
-        long endTime = System.nanoTime(); // Endzeit
-        long duration = endTime - startTime; // Dauer in Nanosekunden
-
-        System.out.println("------------------------BenchmarkEvaluateBoardMidGame------------------------");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("---------------------------------------------------------------------------");
-        System.out.println();
     }
 
     public static void getPerft(int depth){
@@ -284,26 +448,13 @@ public class Benchmarks{
         ai.runPerft(b,6,blau);
     }
 
-    //Gleich wie Gruppe U
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////                              Main                                                     ////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-        //getPerftCustomBoard("r1r11RG1r1r1/2r11r12/3r13/3b13/7/2b11b12/b1b11BG1b1b1 r");
-        //getPerftCustomBoard("RG2b22r1/2r11r12/3r33/7/b22b13/2b11b12/3BG3 r");
-        //getPerft();
-        //getPerftCustomBoard("r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1 r",5);
-//        getPerftCustomBoard("7/7/4b22/7/2RGr1r12/4BG2/7 b",5);
-//        getPerftCustomBoard("3RG1r21/4r32/7/r22b13/7/3b23/1b21BGb12 b",5);
-//        Bitboard b = new Bitboard();
-//        b.buildBoard("RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r");
-//        b.printBoard();
-//
-//        String boardFEN = "RG3r12/7/3r41b22/7/b1b1b11BGb1/b16/7 r";
-//        getPerftCustomBoard(boardFEN,5);
-
-        benchmarkEvaluateBoardStart();
-        benchmarkEvaluateBoardMidGame();
-        benchmarkEvaluateBoardEndGame();
         KiVsKi();
-
 
 }
 
