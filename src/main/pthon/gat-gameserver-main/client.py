@@ -1,7 +1,17 @@
 import pygame
 import json
 from network import Network
+import subprocess
+import threading
+import sys
+
 pygame.font.init()
+
+def log_stderr(stderr):
+    while True:
+        line = stderr.readline()
+        if not line: break
+        print("Java stderr:", line.strip())
 
 def main():
     run = True
@@ -10,49 +20,59 @@ def main():
     player = int(n.getP())
     print("You are player", player)
 
-    while run:
-        clock.tick(60)
-        try:
-            #try to send get as a json to server over network, rest is error handling
-            game = n.send(json.dumps("get"))
-            if game is None:
-                raise ValueError("Game data is None")
-        except:
-            run = False
-            print("Couldn't get game")
-            break
+    # Start Java-Prozess
+    java_process = subprocess.Popen(
+        ['java', '-cp', '.:./Prototyp2:./json-20231013.jar', 'AIClient'],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+        universal_newlines=True
+    )
 
-        #response is also a json, json.loads transforms into a python dictionary
-        #dictionary consists of board string, a variable turn which is r or b depending whos turn it is, 
-        #bothConnected which is True if both players are connected, time which is the left time and end which is False as long as the game isn't finished
-        game = json.loads(game)
+    # Log Java-Fehler in eigenem Thread
+    t = threading.Thread(target=log_stderr, args=(java_process.stderr,))
+    t.daemon = True
+    t.start()
 
-        #allow input just when both players are in
-        if game["bothConnected"]:
+    try:
+        while run:
+            clock.tick(60)
+            try:
+                game = n.send(json.dumps("get"))
+                if game is None:
+                    raise ValueError("Game data is None")
+            except Exception as e:
+                print("Error:", e)
+                run = False
+                break
 
-            #allow to only give input, when it is your turn
-            if player == 0 and game["turn"] == "r":
-                #printing not necessary, game["board"] is the way to get the board string
-                print("New Board: " + game["board"])
-                print("New Time: " + str(game["time"]))
+            game = json.loads(game)
 
-                #change to any input you like. This one is just console input. Change it here to respond with your Ai's answer. 
-                #Answer must have format: start-end-height like E7-F7-1
-                i = input("Gib deinen Zug an")
+            if game["bothConnected"]:
+                if (player == 0 and game["turn"] == "r") or (player == 1 and game["turn"] == "b"):
+                    print("New Board:", game["board"])
+                    print("New Time:", game["time"])
 
-                #json.dumps(i) transforms the input into a json. You can print it, if you want to see the difference
-                data = json.dumps(i)
-                #send data via network
-                n.send(data)
-            elif player == 1 and game["turn"] == "b":
-                print("New Board: " + game["board"])
-                print("New Time: " + str(game["time"]))
+                    # Sende Daten an Java
+                    data_to_java = {
+                        "board": game["board"],
+                        "time": game["time"],
+                        "player": player
+                    }
+                    json_data = json.dumps(data_to_java)
+                    java_process.stdin.write(json_data + '\n')
+                    java_process.stdin.flush()
 
-                #Please also change your Input here to respond with your Ai's answer
-                i = input("Zug angeben")
-                data = json.dumps(i)
-                print("JSON Data: "+data)
-                n.send(data)
+                    # Empfange Zug von Java
+                    move_str = java_process.stdout.readline().strip()
+                    print("Sending move:", move_str)
+
+                    # Sende Zug an Server
+                    n.send(json.dumps(move_str))
+    finally:
+        java_process.terminate()
 
 while True:
     main()

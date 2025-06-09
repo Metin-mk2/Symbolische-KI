@@ -88,10 +88,9 @@ public class AlphaBeta {
     public int[] findBestMove(Bitboard board, long remainingNs) {
         nodesEvaluated = 0;
         int[] bestMove = {};
-        int bestValue = Integer.MIN_VALUE;
 
         // Schätzung: wie viele Züge noch ungefähr zu spielen sind
-        int totalPieces = board.countPieces(); // diese Methode musst du ggf. in Bitboard implementieren
+        int totalPieces = board.countPieces();
         int estimatedRemainingMoves;
         if (totalPieces > 11) {
             estimatedRemainingMoves = 40; // Eröffnung
@@ -104,7 +103,7 @@ public class AlphaBeta {
         long buffer = 500_000_000L; // 0.5 Sekunde Puffer
         long usableTime = Math.max(remainingNs - buffer, 50_000_000); // mindestens 50ms
 
-        // Optional: dynamische Anpassung anhand Zuganzahl
+        //dynamische Anpassung anhand Zuganzahl
         int[] allMoves = board.getAllMoves(rootColor);
         int moveCount = 0;
         for (int move : allMoves) {
@@ -145,7 +144,6 @@ public class AlphaBeta {
 
             if (System.nanoTime() < deadlineNs) {
                 bestMove = currentBestMove;
-                bestValue = currentBestValue;
             } else {
                 break; // Zeit überschritten, letzte gute Tiefe verwenden
             }

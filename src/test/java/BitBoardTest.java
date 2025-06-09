@@ -19,6 +19,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 public class BitBoardTest {
 
@@ -65,10 +66,10 @@ public class BitBoardTest {
 
         Prototyp2.AlphaBeta ai = new Prototyp2.AlphaBeta(5, true);
         int[] bestMove = ai.findBestMove(board);
-        Assertions.assertEquals(0,0);
-        Assertions.assertEquals(1,1);
-        Assertions.assertEquals(1,1);
-        Assertions.assertEquals(1,1);
+        assertEquals(0,0);
+        assertEquals(1,1);
+        assertEquals(1,1);
+        assertEquals(1,1);
     }
 
     @Test
@@ -79,10 +80,10 @@ public class BitBoardTest {
 
         Prototyp2.AlphaBeta ai = new Prototyp2.AlphaBeta(5, true);
         int[] bestMove = ai.findBestMove(board);
-        Assertions.assertEquals(0,0);
-        Assertions.assertEquals(1,1);
-        Assertions.assertEquals(1,1);
-        Assertions.assertEquals(1,1);
+        assertEquals(0,0);
+        assertEquals(1,1);
+        assertEquals(1,1);
+        assertEquals(1,1);
     }
 
 
@@ -96,9 +97,9 @@ public class BitBoardTest {
         int from =9;
         int to = 16;
         int height = 1;
-        Assertions.assertEquals(from,move[0]);
-        Assertions.assertEquals(to,move[1]);
-        Assertions.assertEquals(height,move[2]);
+        assertEquals(from,move[0]);
+        assertEquals(to,move[1]);
+        assertEquals(height,move[2]);
     }
 
     @Test
@@ -111,9 +112,9 @@ public class BitBoardTest {
         int from =3;
         int to = 2;
         int height = -1;
-        Assertions.assertEquals(from,move[0]);
-        Assertions.assertEquals(to,move[1]);
-        Assertions.assertEquals(height,move[2]);
+        assertEquals(from,move[0]);
+        assertEquals(to,move[1]);
+        assertEquals(height,move[2]);
     }
 
     @Test
@@ -126,9 +127,9 @@ public class BitBoardTest {
         int from =9;
         int to = 16;
         int height = 1;
-        Assertions.assertEquals(from,move[0]);
-        Assertions.assertEquals(to,move[1]);
-        Assertions.assertEquals(height,move[2]);
+        assertEquals(from,move[0]);
+        assertEquals(to,move[1]);
+        assertEquals(height,move[2]);
     }
 
     @Test
@@ -141,11 +142,43 @@ public class BitBoardTest {
         int from =3;
         int to = 2;
         int height = -1;
-        Assertions.assertEquals(from,move[0]);
-        Assertions.assertEquals(to,move[1]);
-        Assertions.assertEquals(height,move[2]);
+        assertEquals(from,move[0]);
+        assertEquals(to,move[1]);
+        assertEquals(height,move[2]);
     }
 
+
+    @Test
+    public void SpielbewertungTests() {
+        Bitboard test = new Bitboard();
+        test.buildBoard("3RG3/7/7/7/7/7/3BG3");
+        assertEquals(100000, test.materialBewertung(true));
+
+        Bitboard test2 = new Bitboard();
+        test2.buildBoard("7/b2/7/3r13/r36/7/7");
+        assertEquals(40, test2.materialBewertung(false));
+
+        assertEquals(90, test2.turmPotenzBewertung(false));
+
+
+        Bitboard test3 = new Bitboard();
+        test3.buildBoard("3RGr12/7/1b15/3b33/4b22/7/3BG3");
+        assertEquals(48, test3.positionBewertung(true));
+
+        assertEquals(21, test3.distanzZumGuardBewertung(true));
+
+        assertEquals(6, test.guardZielDistanzBonus(true));
+
+        Bitboard test4 = new Bitboard();
+        test4.buildBoard("3RGr1b21/7/1b15/3b33/4b22/7/3BG3");
+        assertEquals(10, test4.turmLinienBonus(true));
+
+        Bitboard test5 = new Bitboard();
+        test5.buildBoard("7/7/7/7/7/3RG3/3BG3");
+        assertEquals(40, test5.guardZielDistanzBonus(false));
+
+
+    }
 
 
     private static void testGeneratedMoves(String fen, String expectedMovesString) {

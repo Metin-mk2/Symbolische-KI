@@ -46,7 +46,7 @@ def threaded_client(conn, p, gameId):
                 print("P2 connected")
                 fileLog.write("P2 connected \n")
                 game.connectP2()
-        
+
         reply = ""
         while True:
             try:
@@ -138,7 +138,7 @@ def threaded_client(conn, p, gameId):
         print(f"Critical Error in threaded_client: {main_e}")
         import traceback
         traceback.print_exc()
-    
+
     finally:
         # Clean up safely
         fileLog.close()

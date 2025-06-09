@@ -5,23 +5,24 @@ class Game:
     #Board is send like a FenString. Start Board is: r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1
     #Move is send like A1-B1-1 where the first coordinate corresponds to the start, the second to the end and the last is number of soldiers. 
     #A1 is in the bottom left corner
-    def __init__(self, 
-                 turn= None, 
-                 oldBoard=None, 
-                 move=None, 
-                 moveCap=1, 
-                 statusEndSquare=None, 
-                 valid=True, 
-                 valueError=False, 
+    def __init__(self,
+                 turn= None,
+                 oldBoard=None,
+                 boardString=None,
+                 move=None,
+                 moveCap=1,
+                 statusEndSquare=None,
+                 valid=True,
+                 valueError=False,
                  win=None,
                  p1Connected=False,
                  p2Connected=False,
                  id = id,
                  ready = False):
-        
+
         #Use provided turn or default turn
         self.turn = turn if turn is not None else "r"
-        
+
         # Use provided board or default to the standard board setup
         self.oldBoard = oldBoard if oldBoard is not None else np.array([
             ["r1", "r1", 0, "RG", 0, "r1", "r1"],
@@ -32,10 +33,13 @@ class Game:
             [0, 0, "b1", 0, "b1", 0, 0],
             ["b1", "b1", 0, "BG", 0, "b1", "b1"]
         ])
-        
+
+        # Use provided boardString or default to the standard board setup
+        self.boardString = boardString if boardString is not None else "r1r11RG1r1r1/2r11r12/3r13/7/3b13/2b11b12/b1b11BG1b1b1 r"
+
         # Use provided move or default move
         self.move = move if move is not None else np.array([[2, 3], [3, 3]])
-        
+
         self.moveCap = moveCap
         self.statusEndSquare = statusEndSquare if statusEndSquare is not None else [0, 0, 0]
         self.valid = valid
@@ -52,17 +56,17 @@ class Game:
         # Print the top border
         print("     0    1    2    3    4    5    6")
         print("  " + " ----" * size)
-    
+
         for i, row in enumerate(self.oldBoard):
             # Print each row with vertical dividers
             print(f"{i} | " + ' | '.join('  ' if cell == '0' else str(cell) for cell in row) + " |")
-        
+
             # Print the horizontal divider between rows
             print("  " + " ----" * size)
 
     def bothConnected(self):
         return self.p1Connected and self.p2Connected
-    
+
     def connectP1(self):
         self.p1Connected = True
 
@@ -82,7 +86,7 @@ class Game:
                     self.winner = "r"
                     print("Player 1 tried to play on 'r' turn.")
                     return
-            
+
             self.parseMoveString(move)
             self.validMove()
             if self.valid:
@@ -94,20 +98,20 @@ class Game:
         except Exception as e:
             print(f"Error in playTurn: {e}")
             import traceback
-            traceback.print_exc()  # ✅ Print full error stack trace for clarity
+            traceback.print_exc()
             raise
-    
+
     def validMove(self):
         #Test if a non Integer is commited
         if self.valueError:
             self.valid = False
             return False, "Invalid string"
-        
+
         #Test if Move is in the bounds of field
         if np.any((self.move < 0) | (self.move > 6)):
             self.valid = False
             return False, "Out of bounds"
-        
+
         start_row, start_col = self.move[0]
         end_row, end_col = self.move[1]
 
@@ -118,13 +122,13 @@ class Game:
         elif start_row == end_row and start_col == end_col:
             self.valid = False
             return False, "Same square"
-        
+
         startSpace = self.oldBoard[start_row, start_col]
         endSpace = self.oldBoard[end_row, end_col]
         # Calculate the row and column differences
         row_diff = abs(end_row - start_row)
         col_diff = abs(end_col - start_col)
-        
+
         #Test if own piece is moved
         if not self.ownPieceIsMoved(startSpace):
             self.valid = False
@@ -137,27 +141,27 @@ class Game:
                 if not self.squareIsMine(endSpace):
                     self.valid = True
                     return True
-                else: 
+                else:
                     self.valid = False
                     return False, "Guard tries to bully own soldier"
             else:
                 self.valid = False
                 return False, "Guard is moved more than one space"
-        
+
         #Test if player is trying to move more pieces, than they have
         if startSpace == 0:
             self.valid = False
             return False, "Start square doesn't contain a soldier"
-        
+
         if self.moveCap > int(startSpace[-1]):
             self.valid = False
             return False, "Start square doesn't contain enough soldiers"
-        
+
         #Test if player is moving exactly as many squares, as he is moving soldiers
         if not(row_diff == self.moveCap or col_diff == self.moveCap):
             self.valid = False
             return False, "Trying to move more or less squares than moving soldiers"
-        
+
         #Test if player tries to jump
         if not self.pathIsClear(start_row, start_col, end_row, end_col):
             self.valid = False
@@ -167,10 +171,10 @@ class Game:
         if not (self.squareIsEmpty(endSpace) or self.squareIsMine(endSpace) or self.squareIsEnemy(endSpace)):
             self.valid = False
             return False, self.statusEndSquare, "End square isn't empty, doesn't contain my soldier or contains more enemy soldiers than moved soldiers"
-        
+
         self.valid = True
         return True
-    
+
     def doMove(self):
         start_row, start_col = self.move[0]
         end_row, end_col = self.move[1]
@@ -182,9 +186,11 @@ class Game:
             self.oldBoard[start_row, start_col] = 0
             self.oldBoard[end_row, end_col] = startSquare
         #Check if Guard is captured
-        elif endSquare[-1] == "G": 
+        elif endSquare[-1] == "G":
             startStack = int(startSquare[-1])
             newStart = str(self.turn + str(startStack - self.moveCap))
+            if int(newStart[-1]) == 0:
+                self.oldBoard[start_row, start_col] = 0
             self.oldBoard[start_row, start_col] = newStart
             self.oldBoard[end_row, end_col] = self.turn + str(self.moveCap)
         #Normal Movement
@@ -205,26 +211,26 @@ class Game:
             #Movements on itself
             else:
                 self.oldBoard[end_row, end_col] = self.turn + str(self.moveCap + endStack)
-            
+
         #Change turns
         self.changeTurns()
 
     def changeTurns(self):
         if self.turn == "r":
-                self.turn = "b"
+            self.turn = "b"
         else: self.turn = "r"
-    
+
     def determinateWinner(self):
         if not np.any(self.oldBoard == "RG"):
-            self.win == "b"
+            self.win = "b"
         if not np.any(self.oldBoard == "BG"):
-            self.win == "r"
+            self.win = "r"
         if "B" in self.oldBoard[0,3]:
-            self.win == "b"
+            self.win = "b"
         if "R" in self.oldBoard[6,3]:
-            self.win == "r"
+            self.win = "r"
         #TODO: Draw, include Threefold repetition, Check different draw variations
-        
+
     #Functions specific for this game to minimize code waste
     def ownPieceIsMoved(self, startSpace):
         if startSpace[-1] == "G":
@@ -239,7 +245,7 @@ class Game:
         if startSpace[0] == self.turn:
             return True
         else: return False
-    
+
     def pathIsClear(self, start_row, start_col, end_row, end_col):
         if start_row == end_row:  # Horizontal move
             step = 1 if end_col > start_col else -1  # Determine direction
@@ -254,31 +260,31 @@ class Game:
         else:
             # Not a valid orthogonal move
             return False
-        
+
         # If no squares were occupied, the path is clear
         return True
 
     def squareIsEmpty(self, endSpace):
         if endSpace == "0":
             return True
-        else: 
+        else:
             self.statusEndSquare[0] = 1
             return False
-    
+
     def squareIsMine(self, endSpace):
         if self.turn in endSpace:
             return True
-        else: 
+        else:
             self.statusEndSquare[1] = 1
             return False
-    
+
     def squareIsEnemy(self, endSpace):
         if self.turn == "r":
             enemy = "b"
         else: enemy = "r"
 
         if enemy in endSpace:
-            if self.moveCap > int(endSpace[-1]):
+            if self.moveCap >= int(endSpace[-1]):
                 return True
         #TODO: Ugly, try to write this segment decent
         elif "G" in endSpace:
@@ -286,14 +292,14 @@ class Game:
                 if "B" in endSpace:
                     return True
                 else: return False, "Trying to capture own Guard"
-            else: 
+            else:
                 if "R" in endSpace:
                     return True
                 else: return False, "Trying to capture own Guard"
-        else: 
+        else:
             self.statusEndSquare[2] = 1
             return False
-    
+
     def setMove(self, start, end, height):
         try:
             start_row, start_col = int(start[0]), int(start[-1])
@@ -304,9 +310,9 @@ class Game:
             return self.move
         except ValueError:
             self.valueError = True
-            return False, "Please enter valid integer" 
-        
-    #Functions for parsing
+            return False, "Please enter valid integer"
+
+            #Functions for parsing
     def boardToString(self):
         try:
             rows = []
@@ -321,17 +327,18 @@ class Game:
                             row_str += str(empty_count)
                             empty_count = 0
                         row_str += str(cell)
-                
+
                 if empty_count > 0:
                     row_str += str(empty_count)
                 rows.append(row_str)
             board_string = "/".join(rows) + " " + self.turn
+            self.boardString = board_string
             return board_string
 
         except Exception as e:
             print("Error in boardToString:", e)
             raise
-    
+
     def parseMoveString(self, move_str):
         grid_size = 7
         try:
@@ -351,7 +358,7 @@ class Game:
             print("Invalid move string format:", move_str)
             if self.turn == "r":
                 self.win = "b"
-            else: 
+            else:
                 self.win = "r"
             raise ValueError(f"Invalid move string format: '{move_str}'")
 

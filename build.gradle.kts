@@ -16,6 +16,7 @@ dependencies {
     testImplementation("org.apache.poi:poi-ooxml:5.2.3")
     implementation("com.google.code.gson:gson:2.10.1")
     implementation("org.projectlombok:lombok:1.18.38")
+    implementation("org.json:json:20250517")
 }
 
 tasks.test {
