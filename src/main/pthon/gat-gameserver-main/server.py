@@ -73,7 +73,8 @@ def threaded_client(conn, p, gameId):
                         # Validating the turn and sending to playTurn
                         if (p == 0 and game.turn == "r") or (p == 1 and game.turn == "b"):
                             try:
-                                game.playTurn(p, data)
+                                move_string = data["move"]
+                                game.playTurn(p, move_string)
                             except Exception as e:
                                 print(f"Error in playTurn: {e}")
                                 import traceback
