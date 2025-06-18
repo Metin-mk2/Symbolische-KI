@@ -2,6 +2,7 @@ package Prototyp2;
 
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.Scanner;
 
 public class Bitboard {
@@ -748,6 +749,78 @@ public class Bitboard {
 
 
 
+
+
+
+
+
+    // Zobrist-Zufallszahlen für jede Figur an jeder Position (49 Felder × 16 Figurentypen)
+    private static final long[][] ZOBRIST_TABLE = new long[49][16];
+    // Zufallszahl für den Spieler am Zug
+    private static final long ZOBRIST_SIDE_TO_MOVE;
+
+    // Statischer Initialisierer für die Zobrist-Tabelle
+    static {
+        Random rnd = new Random(0xDEADBEEF); // Fester Seed für Reproduzierbarkeit
+        for (int i = 0; i < 49; i++) {
+            for (int j = 0; j < 16; j++) {
+                ZOBRIST_TABLE[i][j] = rnd.nextLong();
+            }
+        }
+        ZOBRIST_SIDE_TO_MOVE = rnd.nextLong();
+    }
+
+    /**
+     * Berechnet den Zobrist-Hash für die aktuelle Stellung
+     * @param isBlueToMove true wenn Blau am Zug ist
+     * @return 64-bit Hash-Wert der Stellung
+     */
+    public long getZobristHash(boolean isBlueToMove) {
+        long hash = 0;
+
+        // XOR über alle besetzten Felder mit ihren Figurentypen
+        for (int figure = 0; figure < 16; figure++) {
+            int pos = positions[figure];
+            if (pos != -1) { // Nur besetzte Felder berücksichtigen
+                hash ^= ZOBRIST_TABLE[pos][figure];
+            }
+        }
+
+        // Spieler am Zug einbeziehen
+        if (isBlueToMove) {
+            hash ^= ZOBRIST_SIDE_TO_MOVE;
+        }
+
+        return hash;
+    }
+
+    /**
+     * Aktualisiert einen vorhandenen Hash für einen Zug (effizienter als Neuberechnung)
+     * @param currentHash Der aktuelle Hash-Wert
+     * @param move Der durchgeführte Zug [from, to, capturedPiece?]
+     * @param blue Wer ist am Zug
+     * @return Der aktualisierte Hash
+     */
+    public long updateZobristHash(long currentHash, int[] move, boolean blue) {
+        // Alte Position entfernen (from)
+        int from = move[0];
+        int piece = getPieceAt(blue, from);
+        currentHash ^= ZOBRIST_TABLE[from][piece];
+
+        // Neue Position hinzufügen (to)
+        int to = move[1];
+        currentHash ^= ZOBRIST_TABLE[to][piece];
+
+        // Geschlagene Figur entfernen (falls vorhanden)
+        if (move.length > 2 && move[2] != -1) {
+            currentHash ^= ZOBRIST_TABLE[to][move[2]];
+        }
+
+        // Spieler am Zug wechseln
+        currentHash ^= ZOBRIST_SIDE_TO_MOVE;
+
+        return currentHash;
+    }
 
 
     /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////

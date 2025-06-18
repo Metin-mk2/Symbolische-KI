@@ -245,6 +245,7 @@ public class Benchmarks{
                 AlphaBeta ai = new AlphaBeta(7, true);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                System.out.println("Nodes evaluated: "+ai.getNodesEvaluated());
                 b.makeMove2(bestMove);
 
 
@@ -252,6 +253,78 @@ public class Benchmarks{
                 System.out.println("Rot ist am Zug");
                 AlphaBeta ai = new AlphaBeta(7, false);
                 int[] bestMove = ai.findBestMove(b);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                System.out.println("Nodes evaluated: "+ai.getNodesEvaluated());
+                b.makeMove2(bestMove);
+            }
+
+        }
+        b.printBoard();
+        if (b.blueWon){
+            System.out.println("Blau hat Gewonnen");
+        }else {
+            System.out.println("Rot hat Gewonnen");
+        }
+    }
+
+
+    public static void MetinVsKian(){
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        while (!b.gameOver){
+            b.printBoard();
+            System.out.println();
+            System.out.println();
+            if (b.blauAmZug){
+                System.out.println("Blau ist am Zug");
+                AlphaBeta ai = new AlphaBeta(7,true);
+                int[] bestMove = ai.findBestMove(b);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+
+
+            }else {
+                System.out.println("Rot ist am Zug");
+                AlphaBetaKian ai = new AlphaBetaKian(7,false);
+                int[] bestMove = ai.findBestMove(b);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+
+        }
+        b.printBoard();
+        if (b.blueWon){
+            System.out.println("Metin hat Gewonnen");
+        }else {
+            System.out.println("Kian hat Gewonnen");
+        }
+    }
+
+    /**
+     * Beide Spieler sind KI
+     * Keine Zeitbegrenzung
+     * */
+    public static void KiVsKiNew(){
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        while (!b.gameOver){
+            b.printBoard();
+            System.out.println();
+            System.out.println();
+            if (b.blauAmZug){
+                System.out.println("Blau ist am Zug");
+                AlphaBetaZobrist ai = new AlphaBetaZobrist(7);
+                int[] bestMove = ai.findBestMove(b,true);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+
+
+            }else {
+                System.out.println("Rot ist am Zug");
+                AlphaBetaZobrist ai = new AlphaBetaZobrist(7);
+                int[] bestMove = ai.findBestMove(b,false);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
                 b.makeMove2(bestMove);
             }
@@ -265,6 +338,40 @@ public class Benchmarks{
         }
     }
 
+
+
+    public static void KiVsKi3Repe(){
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        AlphaBetaMaxRepetition ai = new AlphaBetaMaxRepetition(7);
+
+        while (!b.gameOver){
+            b.printBoard();
+            System.out.println();
+            System.out.println();
+            if (b.blauAmZug){
+                System.out.println("Blau ist am Zug");
+                int[] bestMove = ai.findBestMove(b,true);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+
+
+            }else {
+                System.out.println("Rot ist am Zug");
+                int[] bestMove = ai.findBestMove(b,false);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+
+        }
+        b.printBoard();
+        if (b.blueWon){
+            System.out.println("Blau hat Gewonnen");
+        }else {
+            System.out.println("Rot hat Gewonnen");
+        }
+    }
     /**
      * Beide Spieler sind KI
      * Zeitbegrenzung auf 2min jeweils pro Spieler
@@ -454,7 +561,10 @@ public class Benchmarks{
     ////////////                              Main                                                     ////////////
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-        KiVsKi();
+        //KiVsKi();
+        //KiVsKiNew();
+        //KiVsKi3Repe();
+        MetinVsKian();
 
     }
 
