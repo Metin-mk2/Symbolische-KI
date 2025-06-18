@@ -2,16 +2,16 @@ package Prototyp2;
 
 public class Benchmarks{
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Benchmarks                                              ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Benchmarks                                              ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     static final String midGame="7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b";
     static final String endGame = "3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r";
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Move-Benchmarks                                         ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Move-Benchmarks                                         ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     public static void benchmarkGetAllMovesStart(){
         Bitboard b = new Bitboard();
@@ -88,9 +88,9 @@ public class Benchmarks{
         System.out.println();
     }
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Alpha-Beta-Benchmarks                                    ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Alpha-Beta-Benchmarks                                    ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void benchmarkAlphaBetaStart(int depth){
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
@@ -172,24 +172,24 @@ public class Benchmarks{
 
     }
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Evaluate-Board-Benchmarks                                ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Evaluate-Board-Benchmarks                                ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void benchmarkEvaluateBoardStart(){
-    Bitboard b = new Bitboard();
-    b.initPieceBitboards();
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
 
-    long startTime = System.nanoTime();
-    b.evaluateBoard(true);
-    long endTime = System.nanoTime(); // Endzeit
-    long duration = endTime - startTime; // Dauer in Nanosekunden
+        long startTime = System.nanoTime();
+        b.evaluateBoard(true);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
 
-    System.out.println("------------------------BenchmarkEvaluateBoardStart------------------------");
-    System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
-    System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
-    System.out.println("---------------------------------------------------------------------------");
-    System.out.println();
-}
+        System.out.println("------------------------BenchmarkEvaluateBoardStart------------------------");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung aller möglichen Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("---------------------------------------------------------------------------");
+        System.out.println();
+    }
 
     public static void benchmarkEvaluateBoardMidGame(){
         Bitboard b = new Bitboard();
@@ -233,37 +233,37 @@ public class Benchmarks{
      * Keine Zeitbegrenzung
      * */
     public static void KiVsKi(){
-    Bitboard b = new Bitboard();
-    b.initPieceBitboards();
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
 
-    while (!b.gameOver){
-        b.printBoard();
-        System.out.println();
-        System.out.println();
-        if (b.blauAmZug){
-            System.out.println("Blau ist am Zug");
-            AlphaBeta ai = new AlphaBeta(7, true);
-            int[] bestMove = ai.findBestMove(b);
-            System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-            b.makeMove2(bestMove);
+        while (!b.gameOver){
+            b.printBoard();
+            System.out.println();
+            System.out.println();
+            if (b.blauAmZug){
+                System.out.println("Blau ist am Zug");
+                AlphaBeta ai = new AlphaBeta(7, true);
+                int[] bestMove = ai.findBestMove(b);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
 
 
-        }else {
-            System.out.println("Rot ist am Zug");
-            AlphaBeta ai = new AlphaBeta(7, false);
-            int[] bestMove = ai.findBestMove(b);
-            System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-            b.makeMove2(bestMove);
+            }else {
+                System.out.println("Rot ist am Zug");
+                AlphaBeta ai = new AlphaBeta(7, false);
+                int[] bestMove = ai.findBestMove(b);
+                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+
         }
-
+        b.printBoard();
+        if (b.blueWon){
+            System.out.println("Blau hat Gewonnen");
+        }else {
+            System.out.println("Rot hat Gewonnen");
+        }
     }
-    b.printBoard();
-    if (b.blueWon){
-        System.out.println("Blau hat Gewonnen");
-    }else {
-        System.out.println("Rot hat Gewonnen");
-    }
-}
 
     /**
      * Beide Spieler sind KI
@@ -390,9 +390,9 @@ public class Benchmarks{
         }
     }
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Kleine Benchmarks                                        ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Kleine Benchmarks                                        ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void testAI(String board){
         Bitboard b = new Bitboard();
         b.buildBoard(board);
@@ -450,12 +450,12 @@ public class Benchmarks{
 
 
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////                              Main                                                     ////////////
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////                              Main                                                     ////////////
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-        //KiVsHumanTimeControlled();
         KiVsKi();
+
     }
 
 }

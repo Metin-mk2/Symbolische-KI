@@ -754,12 +754,13 @@ public class Bitboard {
     /// /////////                              Spielbewertung                                           ////////////
     /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+
     public int evaluateBoard(boolean blau) {
-        int blauBewertung = 0 //materialBewertung(true) + turmPotenzBewertung(true);
-                //+ positionBewertung(true) + distanzZumGuardBewertung(true); + turmLinienBonus(true) + guardZielDistanzBonus(true)
-                + 0;
-        int redBewertung =  0 ;//materialBewertung(false) + turmPotenzBewertung(false);
-        //positionBewertung(false) + distanzZumGuardBewertung(false) + turmLinienBonus(false) + guardZielDistanzBonus(false);
+        int blauBewertung = materialBewertung(true) + turmPotenzBewertung(true)
+                + positionBewertung(true) + distanzZumGuardBewertung(true) + turmLinienBonus(true) + guardZielDistanzBonus(true);
+
+        int redBewertung =  materialBewertung(false) + turmPotenzBewertung(false)
+                +positionBewertung(false) + distanzZumGuardBewertung(false) + turmLinienBonus(false) + guardZielDistanzBonus(false);
 
         int res = blau ? blauBewertung - redBewertung : redBewertung - blauBewertung;
         return res;
