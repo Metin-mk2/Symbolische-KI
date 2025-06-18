@@ -303,77 +303,6 @@ public class Benchmarks{
 
     /**
      * Beide Spieler sind KI
-     * Keine Zeitbegrenzung
-     * */
-    public static void KiVsKiNew(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        while (!b.gameOver){
-            b.printBoard();
-            System.out.println();
-            System.out.println();
-            if (b.blauAmZug){
-                System.out.println("Blau ist am Zug");
-                AlphaBetaZobrist ai = new AlphaBetaZobrist(7);
-                int[] bestMove = ai.findBestMove(b,true);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-
-
-            }else {
-                System.out.println("Rot ist am Zug");
-                AlphaBetaZobrist ai = new AlphaBetaZobrist(7);
-                int[] bestMove = ai.findBestMove(b,false);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-            }
-
-        }
-        b.printBoard();
-        if (b.blueWon){
-            System.out.println("Blau hat Gewonnen");
-        }else {
-            System.out.println("Rot hat Gewonnen");
-        }
-    }
-
-
-
-    public static void KiVsKi3Repe(){
-        Bitboard b = new Bitboard();
-        b.initPieceBitboards();
-
-        AlphaBetaMaxRepetition ai = new AlphaBetaMaxRepetition(7);
-
-        while (!b.gameOver){
-            b.printBoard();
-            System.out.println();
-            System.out.println();
-            if (b.blauAmZug){
-                System.out.println("Blau ist am Zug");
-                int[] bestMove = ai.findBestMove(b,true);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-
-
-            }else {
-                System.out.println("Rot ist am Zug");
-                int[] bestMove = ai.findBestMove(b,false);
-                System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
-                b.makeMove2(bestMove);
-            }
-
-        }
-        b.printBoard();
-        if (b.blueWon){
-            System.out.println("Blau hat Gewonnen");
-        }else {
-            System.out.println("Rot hat Gewonnen");
-        }
-    }
-    /**
-     * Beide Spieler sind KI
      * Zeitbegrenzung auf 2min jeweils pro Spieler
      * */
     public static void KiVsKiTimeControlled() {
@@ -435,6 +364,67 @@ public class Benchmarks{
     }
 
 
+    /**
+     * Beide Spieler sind KI
+     * Zeitbegrenzung auf 2min jeweils pro Spieler
+     * */
+    public static void KianKiVsKiTimeControlled() {
+        Bitboard b = new Bitboard();
+        b.initPieceBitboards();
+
+        long totalTimePerSide = 120_000_000_000L; // 2 Minuten in Nanosekunden
+        long blueTimeLeft = totalTimePerSide;
+        long redTimeLeft = totalTimePerSide;
+
+        while (!b.gameOver) {
+            b.printBoard();
+            System.out.println();
+
+            if (b.blauAmZug) {
+                System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
+                AlphaBetaKian ai = new AlphaBetaKian(7, true);
+
+                long startTime = System.nanoTime();
+                int[] bestMove = ai.findBestMove(b, blueTimeLeft);
+                long timeTaken = System.nanoTime() - startTime;
+                blueTimeLeft -= timeTaken;
+
+                if (blueTimeLeft <= 0) {
+                    System.out.println("Blau ist die Zeit ausgegangen. Rot gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+
+            } else {
+                System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
+                AlphaBetaKian ai = new AlphaBetaKian(7, false);
+
+                long startTime = System.nanoTime();
+                int[] bestMove = ai.findBestMove(b, redTimeLeft);
+                long timeTaken = System.nanoTime() - startTime;
+                redTimeLeft -= timeTaken;
+
+                if (redTimeLeft <= 0) {
+                    System.out.println("Rot ist die Zeit ausgegangen. Blau gewinnt!");
+                    break;
+                }
+
+                System.out.println("Gewählter Move: " + b.getZugNotation(false, bestMove[0], bestMove[1]));
+                b.makeMove2(bestMove);
+            }
+        }
+
+        b.printBoard();
+        if (!b.gameOver) return; // Partie wurde durch Zeitabbruch beendet
+
+        if (b.blueWon) {
+            System.out.println("Blau hat gewonnen");
+        } else {
+            System.out.println("Rot hat gewonnen");
+        }
+    }
     /**
      * KI gegen Client mit User-input
      * Zeitbegrenzung auf 2min jeweils pro Spieler
@@ -564,7 +554,8 @@ public class Benchmarks{
         //KiVsKi();
         //KiVsKiNew();
         //KiVsKi3Repe();
-        MetinVsKian();
+        //MetinVsKian();
+        KianKiVsKiTimeControlled();
 
     }
 

@@ -31,7 +31,7 @@ public class JavaServer {
                     long time = received.optLong("time");
 
                     boolean blue = turn.equals("b");
-                    AlphaBeta ai = new AlphaBeta(5,blue);
+                    AlphaBeta ai = new AlphaBeta(8,blue);
                     Bitboard bitboard = new Bitboard();
                     bitboard.buildBoard(board);
                     int[] moveArr = ai.findBestMove(bitboard,time*1_000_000);
