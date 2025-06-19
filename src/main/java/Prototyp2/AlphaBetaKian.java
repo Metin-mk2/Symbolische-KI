@@ -126,7 +126,7 @@ public class AlphaBetaKian {
     }
 
     private int quiescenceSearch(Bitboard board, int alpha, int beta, boolean isMaximizingPlayer, int depth) {
-        nodesEvaluated++;
+
 
         if (depth >= MAX_QUIESCENCE_DEPTH || System.nanoTime() - startTimeLimit >= timeLimitNanos) {
             return board.evaluateBoard(rootColor);

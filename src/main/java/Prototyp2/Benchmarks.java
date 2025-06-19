@@ -505,14 +505,16 @@ public class Benchmarks{
 
     public static void getMoveTime(){
         Bitboard b = new Bitboard();
-        b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
+        b.initPieceBitboards();
         b.printBoard();
         boolean blau = true; // oder false für rote KI
         int maxDepth = 6;
         AlphaBetaKian ai = new AlphaBetaKian(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
+
         long startTime = System.nanoTime();
-        b.makeMove2(bestMove);
+        ai = new AlphaBetaKian(maxDepth, blau);
+        bestMove = ai.findBestMove(b);
         long endTime = System.nanoTime(); // Endzeit
         long duration = endTime - startTime; // Dauer in Nanosekunden
         System.out.println("------------------------MinimaxEndGame------------------------");
