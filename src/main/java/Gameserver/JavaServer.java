@@ -8,7 +8,7 @@ import org.json.JSONObject;
 
 public class JavaServer {
     public static void main(String[] args) {
-        int port = 5001;
+        int port = 5002;
 
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Server läuft auf Port " + port);

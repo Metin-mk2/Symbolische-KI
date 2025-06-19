@@ -18,7 +18,7 @@ def request_move_from_java_server(game):
     }
 
     try:
-        with socket.create_connection((host, port), timeout=5) as sock:
+        with socket.create_connection((host, port), timeout=50) as sock:
             # sende JSON als eine Zeile
             json_data = json.dumps(data)
             sock.sendall((json_data + '\n').encode('utf-8'))

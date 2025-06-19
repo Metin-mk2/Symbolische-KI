@@ -1,0 +1,16 @@
+P1 connected 
+Time remaining active player: 115878
+Time remaining active player: 112049
+Time remaining active player: 98319
+Time remaining active player: 75960
+Time remaining active player: 57404
+Time remaining active player: 49509
+Time remaining active player: 42882
+Time remaining active player: 30836
+Time remaining active player: 22010
+Time remaining active player: 14680
+Time remaining active player: 7016
+Time remaining active player: 461
+Time remaining active player: 5
+Time remaining active player: -2
+Game finished Timeout, win: b

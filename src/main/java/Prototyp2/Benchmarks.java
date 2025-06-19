@@ -382,7 +382,7 @@ public class Benchmarks{
 
             if (b.blauAmZug) {
                 System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
-                AlphaBetaKian ai = new AlphaBetaKian(7, true);
+                AlphaBetaKian ai = new AlphaBetaKian(8, true);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, blueTimeLeft);
@@ -399,7 +399,7 @@ public class Benchmarks{
 
             } else {
                 System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
-                AlphaBetaKian ai = new AlphaBetaKian(7, false);
+                AlphaBetaKian ai = new AlphaBetaKian(8, false);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, redTimeLeft);

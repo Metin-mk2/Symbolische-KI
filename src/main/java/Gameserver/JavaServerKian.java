@@ -34,24 +34,40 @@ public class JavaServerKian {
                     long time = received.optLong("time");
 
                     boolean blue = turn.equals("b");
-                    AlphaBetaKian ai = new AlphaBetaKian(8,blue);
+                    AlphaBetaKian ai = new AlphaBetaKian(7,blue);
                     Bitboard bitboard = new Bitboard();
                     bitboard.buildBoard(board);
-                    int[] moveArr = ai.findBestMove(bitboard,time*1_000_000);
-                    String move = bitboard.getZugNotation(false,moveArr[0],moveArr[1]);
-                    System.out.println("Board: " + board);
-                    System.out.println("Turn: " + turn);
-                    System.out.println("MOVE: "+ move);
-                    System.out.println("BLAU: "+blue);
+                    try {
+                        int[] moveArr = ai.findBestMove(bitboard,time*1_000_000);
+                        if (moveArr==null){
+                            moveArr[0]=0;
+                            moveArr[1]=1;
+                            moveArr[2]=1;
+                        }
+                        String move = bitboard.getZugNotation(false,moveArr[0],moveArr[1]);
+                        System.out.println("Board: " + board);
+                        System.out.println("Turn: " + turn);
+                        System.out.println("MOVE: "+ move);
+                        System.out.println("BLAU: "+blue);
 
-                    // Dummy-Antwort
-                    JSONObject response = new JSONObject();
-                    response.put("move", move);
+                        bitboard.printBoard();
+                        // Dummy-Antwort
+                        JSONObject response = new JSONObject();
+                        response.put("move", move);
 
 
-                    out.write(response.toString());
-                    out.newLine(); // wichtig für Python's readLine()
-                    out.flush();
+                        out.write(response.toString());
+                        out.newLine(); // wichtig für Python's readLine()
+                        out.flush();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        JSONObject errorResponse = new JSONObject();
+                        errorResponse.put("error", e.getMessage());
+                        out.write(errorResponse.toString());
+                        out.newLine();
+                        out.flush();
+                    }
+
                 }
             }
 

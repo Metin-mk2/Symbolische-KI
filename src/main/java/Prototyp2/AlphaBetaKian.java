@@ -11,7 +11,8 @@ public class AlphaBetaKian {
     private long nodesEvaluated;
     private long startTimeLimit;
     private long timeLimitNanos;
-    private final int MAX_QUIESCENCE_DEPTH = 6;  // Reduziert für bessere Performance
+    private final long MAX_TIME_ZUG=1_000_000_000;//500ms
+    private final int MAX_QUIESCENCE_DEPTH = 3;  // Reduziert für bessere Performance
     private int[] pvMove = null;
 
     public AlphaBetaKian(int maxDepth, boolean blau) {
@@ -28,16 +29,18 @@ public class AlphaBetaKian {
         this.timeLimitNanos = timeLimitNanos;
         this.pvMove = null;
         int[] currentBestMove = null;
-
-        // Zeitpuffer von 10% einplanen
-        long adjustedTimeLimit = (long)(timeLimitNanos * 0.9);
         long startTime = System.nanoTime();
+        long hardDeadline = startTime + Math.min(MAX_TIME_ZUG, timeLimitNanos); // 500ms oder timeLimitNanos, je nachdem was kleiner ist
 
         for (int currentDepth = 1; currentDepth <= maxDepth; currentDepth++) {
+            if (System.nanoTime() >= hardDeadline) {
+                break; // HARD TIMEOUT (500ms oder timeLimitNanos erreicht)
+            }
+
             this.nodesEvaluated = 0;
             this.startTimeLimit = startTime;
 
-            int alpha = Integer.MIN_VALUE + 1;  // Vermeidet Overflow
+            int alpha = Integer.MIN_VALUE + 1;
             int beta = Integer.MAX_VALUE;
             int[] moves = board.getAllMoves(rootColor);
 
@@ -46,23 +49,21 @@ public class AlphaBetaKian {
             }
 
             ArrayList<int[]> sortedMoves = sortMoves(board, moves, rootColor, pvMove);
-
             int iterationBestValue = Integer.MIN_VALUE;
-            int[] iterationBestMove = sortedMoves.get(0);  // Default: erster Zug
+            int[] iterationBestMove = sortedMoves.get(0); // Fallback: erster Zug, falls keine Zeit bleibt
 
             for (int[] move : sortedMoves) {
-                if (System.nanoTime() - startTime >= adjustedTimeLimit) {
-                    return currentBestMove;
+                if (System.nanoTime() >= hardDeadline) {
+                    break; // Sofortiger Abbruch, falls Zeit abgelaufen
                 }
 
                 Bitboard child = board.deepCopy();
                 child.makeMove2(move);
 
                 int value;
-                if (move == sortedMoves.get(0)) {  // PV-Zug: volle Suche
+                if (move == sortedMoves.get(0)) {
                     value = -alphaBeta(child, currentDepth - 1, -beta, -alpha, !rootColor);
                 } else {
-                    // Nullfenster-Suche für Nicht-PV-Züge
                     value = -alphaBeta(child, currentDepth - 1, -alpha - 1, -alpha, !rootColor);
                     if (value > alpha) {
                         value = -alphaBeta(child, currentDepth - 1, -beta, -alpha, !rootColor);
@@ -78,13 +79,14 @@ public class AlphaBetaKian {
                 if (alpha >= beta) break;
             }
 
-            if (System.nanoTime() - startTime < adjustedTimeLimit) {
+            // Speichere den besten Zug der aktuellen Iteration, falls Zeit bleibt
+            if (System.nanoTime() < hardDeadline) {
                 currentBestMove = iterationBestMove;
                 pvMove = currentBestMove;
             }
         }
         System.out.println("Nodes evaluated: " + nodesEvaluated);
-        return currentBestMove;
+        return currentBestMove != null ? currentBestMove : pvMove; // Gib besten gespeicherten Zug zurück (oder PV-Move als Fallback)
     }
 
     private int alphaBeta(Bitboard board, int depth, int alpha, int beta, boolean isMaximizingPlayer) {
