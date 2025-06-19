@@ -508,8 +508,8 @@ public class Benchmarks{
         b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
         b.printBoard();
         boolean blau = true; // oder false für rote KI
-        int maxDepth = 5;
-        AlphaBeta ai = new AlphaBeta(maxDepth, blau);
+        int maxDepth = 6;
+        AlphaBetaKian ai = new AlphaBetaKian(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
         long startTime = System.nanoTime();
         b.makeMove2(bestMove);
@@ -555,13 +555,21 @@ public class Benchmarks{
         //KiVsKiNew();
         //KiVsKi3Repe();
         //MetinVsKian();
-        KianKiVsKiTimeControlled();
+        //KianKiVsKiTimeControlled();
 
+        getMoveTime();
     }
 
 }
 
-
+/*
+------------------------MinimaxEndGame------------------------
+Dauer Minimax, mit Tiefe 5 : 2833 Nanosekunden
+Dauer zur Findung des besten Moves: 0 Millisekunden
+Best Move: [I@27c170f0
+Knoten ausgewertet: 41509
+----------------------------------------------------------------
+ */
 
 
 

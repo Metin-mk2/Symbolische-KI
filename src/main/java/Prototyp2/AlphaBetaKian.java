@@ -11,7 +11,7 @@ public class AlphaBetaKian {
     private long nodesEvaluated;
     private long startTimeLimit;
     private long timeLimitNanos;
-    private final long MAX_TIME_ZUG=1_000_000_000;//500ms
+    private final long MAX_TIME_ZUG=1_500_000_000;//500ms
     private final int MAX_QUIESCENCE_DEPTH = 3;  // Reduziert für bessere Performance
     private int[] pvMove = null;
 
