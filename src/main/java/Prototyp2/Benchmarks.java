@@ -106,7 +106,7 @@ public class Benchmarks{
                 v++;
             }
             long startTime = System.nanoTime();
-            AlphaBeta ai = new AlphaBeta(i, blau);
+            AlphaBetaOld ai = new AlphaBetaOld(i, blau);
             int[] bestMove = ai.findBestMove(b);
             long endTime = System.nanoTime(); // Endzeit
             long duration = endTime - startTime; // Dauer in Nanosekunden
@@ -134,7 +134,7 @@ public class Benchmarks{
 
         for (int i=1;i<=depth;i++){
             long startTime = System.nanoTime();
-            AlphaBeta ai = new AlphaBeta(i, blau);
+            AlphaBetaOld ai = new AlphaBetaOld(i, blau);
             int[] bestMove = ai.findBestMove(b);
             long endTime = System.nanoTime(); // Endzeit
             long duration = endTime - startTime; // Dauer in Nanosekunden
@@ -158,7 +158,7 @@ public class Benchmarks{
         boolean blau = true; // oder false für rote KI
         long startTime = System.nanoTime();
         int maxDepth = 5;
-        AlphaBeta ai = new AlphaBeta(maxDepth, blau);
+        AlphaBetaOld ai = new AlphaBetaOld(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
         long endTime = System.nanoTime(); // Endzeit
         long duration = endTime - startTime; // Dauer in Nanosekunden
@@ -242,7 +242,7 @@ public class Benchmarks{
             System.out.println();
             if (b.blauAmZug){
                 System.out.println("Blau ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, true);
+                AlphaBetaOld ai = new AlphaBetaOld(7, true);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
                 System.out.println("Nodes evaluated: "+ai.getNodesEvaluated());
@@ -251,7 +251,7 @@ public class Benchmarks{
 
             }else {
                 System.out.println("Rot ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7, false);
+                AlphaBetaOld ai = new AlphaBetaOld(7, false);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
                 System.out.println("Nodes evaluated: "+ai.getNodesEvaluated());
@@ -278,7 +278,7 @@ public class Benchmarks{
             System.out.println();
             if (b.blauAmZug){
                 System.out.println("Blau ist am Zug");
-                AlphaBeta ai = new AlphaBeta(7,true);
+                AlphaBetaOld ai = new AlphaBetaOld(7,true);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
                 b.makeMove2(bestMove);
@@ -286,7 +286,7 @@ public class Benchmarks{
 
             }else {
                 System.out.println("Rot ist am Zug");
-                AlphaBetaKian ai = new AlphaBetaKian(7,false);
+                AlphaBetaNew ai = new AlphaBetaNew(7,false);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
                 b.makeMove2(bestMove);
@@ -319,7 +319,7 @@ public class Benchmarks{
 
             if (b.blauAmZug) {
                 System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
-                AlphaBeta ai = new AlphaBeta(7, true);
+                AlphaBetaOld ai = new AlphaBetaOld(7, true);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, blueTimeLeft);
@@ -336,7 +336,7 @@ public class Benchmarks{
 
             } else {
                 System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
-                AlphaBeta ai = new AlphaBeta(7, false);
+                AlphaBetaOld ai = new AlphaBetaOld(7, false);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, redTimeLeft);
@@ -382,7 +382,7 @@ public class Benchmarks{
 
             if (b.blauAmZug) {
                 System.out.println("Blau ist am Zug. Verbleibende Zeit: " + (blueTimeLeft / 1_000_000_000) + " s");
-                AlphaBetaKian ai = new AlphaBetaKian(8, true);
+                AlphaBetaNew ai = new AlphaBetaNew(8, true);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, blueTimeLeft);
@@ -399,7 +399,7 @@ public class Benchmarks{
 
             } else {
                 System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
-                AlphaBetaKian ai = new AlphaBetaKian(8, false);
+                AlphaBetaNew ai = new AlphaBetaNew(8, false);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, redTimeLeft);
@@ -460,7 +460,7 @@ public class Benchmarks{
 
             } else {
                 System.out.println("Rot ist am Zug. Verbleibende Zeit: " + (redTimeLeft / 1_000_000_000) + " s");
-                AlphaBeta ai = new AlphaBeta(7, false);
+                AlphaBetaOld ai = new AlphaBetaOld(7, false);
 
                 long startTime = System.nanoTime();
                 int[] bestMove = ai.findBestMove(b, redTimeLeft);
@@ -496,7 +496,7 @@ public class Benchmarks{
         b.printBoard();
         boolean blau = board.charAt(board.length()-1)=='b'; // oder false für rote KI
         int maxDepth = 1;
-        AlphaBeta ai = new AlphaBeta(maxDepth, blau);
+        AlphaBetaOld ai = new AlphaBetaOld(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
         System.out.println("Bester move: "+b.getZugNotation(false,bestMove[0],bestMove[1]));
 
@@ -509,11 +509,11 @@ public class Benchmarks{
         b.printBoard();
         boolean blau = true; // oder false für rote KI
         int maxDepth = 6;
-        AlphaBetaKian ai = new AlphaBetaKian(maxDepth, blau);
+        AlphaBetaNew ai = new AlphaBetaNew(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
 
         long startTime = System.nanoTime();
-        ai = new AlphaBetaKian(maxDepth, blau);
+        ai = new AlphaBetaNew(maxDepth, blau);
         bestMove = ai.findBestMove(b);
         long endTime = System.nanoTime(); // Endzeit
         long duration = endTime - startTime; // Dauer in Nanosekunden
@@ -531,7 +531,7 @@ public class Benchmarks{
         b.buildBoard(board);
         b.printBoard();
         boolean blau = board.charAt(board.length()-1)=='b'; // oder false für rote KI
-        AlphaBeta ai = new AlphaBeta(depth, blau);
+        AlphaBetaOld ai = new AlphaBetaOld(depth, blau);
         ai.runPerft(b,depth,blau);
         int[] move = ai.findBestMove(b);
         System.out.println("Bester Zug: "+b.getZugNotation(false,move[0],move[1]));
@@ -543,7 +543,7 @@ public class Benchmarks{
         b.printBoard();
         boolean blau = true; // oder false für rote KI
 
-        AlphaBeta ai = new AlphaBeta(depth, blau);
+        AlphaBetaOld ai = new AlphaBetaOld(depth, blau);
         ai.runPerft(b,6,blau);
     }
 
@@ -553,25 +553,14 @@ public class Benchmarks{
     ////////////                              Main                                                     ////////////
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-        //KiVsKi();
-        //KiVsKiNew();
-        //KiVsKi3Repe();
-        //MetinVsKian();
-        //KianKiVsKiTimeControlled();
 
-        getMoveTime();
+        MetinVsKian();
+
+
     }
 
 }
 
-/*
-------------------------MinimaxEndGame------------------------
-Dauer Minimax, mit Tiefe 5 : 2833 Nanosekunden
-Dauer zur Findung des besten Moves: 0 Millisekunden
-Best Move: [I@27c170f0
-Knoten ausgewertet: 41509
-----------------------------------------------------------------
- */
 
 
 

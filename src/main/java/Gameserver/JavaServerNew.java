@@ -1,7 +1,6 @@
 package Gameserver;
 
-import Prototyp2.AlphaBeta;
-import Prototyp2.AlphaBetaKian;
+import Prototyp2.AlphaBetaNew;
 import Prototyp2.Bitboard;
 import org.json.JSONObject;
 
@@ -9,7 +8,7 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-public class JavaServerKian {
+public class JavaServerNew {
     public static void main(String[] args) {
         int port = 5001;
 
@@ -34,7 +33,7 @@ public class JavaServerKian {
                     long time = received.optLong("time");
 
                     boolean blue = turn.equals("b");
-                    AlphaBetaKian ai = new AlphaBetaKian(7,blue);
+                    AlphaBetaNew ai = new AlphaBetaNew(7,blue);
                     Bitboard bitboard = new Bitboard();
                     bitboard.buildBoard(board);
                     try {

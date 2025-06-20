@@ -1,13 +1,13 @@
 package Prototyp2;
 
-public class AlphaBeta {
+public class AlphaBetaOld {
 
     private final int maxDepth;
     private final boolean rootColor;
     private long nodesEvaluated;
 
 
-    public AlphaBeta(int maxDepth, boolean blau) {
+    public AlphaBetaOld(int maxDepth, boolean blau) {
         this.maxDepth = maxDepth;
         this.rootColor = blau;
         this.nodesEvaluated = 0;
@@ -202,7 +202,7 @@ public class AlphaBeta {
     public void printNodesPerDepth(Bitboard board) {
         System.out.println("Depth\tNodes");
         for (int depth = 1; depth <= maxDepth; depth++) {
-            AlphaBeta ab = new AlphaBeta(depth, rootColor);
+            AlphaBetaOld ab = new AlphaBetaOld(depth, rootColor);
             ab.findBestMove(board);
             System.out.println(depth + "\t" + ab.getNodesEvaluated());
         }

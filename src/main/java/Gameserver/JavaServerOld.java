@@ -2,11 +2,11 @@ package Gameserver;
 import java.io.*;
 import java.net.*;
 
-import Prototyp2.AlphaBeta;
+import Prototyp2.AlphaBetaOld;
 import Prototyp2.Bitboard;
 import org.json.JSONObject;
 
-public class JavaServer {
+public class JavaServerOld {
     public static void main(String[] args) {
         int port = 5002;
 
@@ -31,7 +31,7 @@ public class JavaServer {
                     long time = received.optLong("time");
 
                     boolean blue = turn.equals("b");
-                    AlphaBeta ai = new AlphaBeta(8,blue);
+                    AlphaBetaOld ai = new AlphaBetaOld(8,blue);
                     Bitboard bitboard = new Bitboard();
                     bitboard.buildBoard(board);
                     int[] moveArr = ai.findBestMove(bitboard,time*1_000_000);

@@ -79,7 +79,7 @@ public class Minimax {
     public static void main(String[] args) {
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
-        AlphaBeta ai = new AlphaBeta(6,true);
+        AlphaBetaOld ai = new AlphaBetaOld(6,true);
         System.out.println("---------------Alphabeta---------------");
         int[] move1 = ai.findBestMove(b);
         System.out.println("---------------Minimax---------------");
