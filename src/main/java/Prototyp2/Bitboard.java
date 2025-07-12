@@ -100,7 +100,7 @@ public class Bitboard {
     /**
      * Prüft, ob am Feld 'pos' ein eigener Turm steht.
      */
-    private boolean isSameColorTowerAt(boolean blau, int pos) {
+    public boolean isSameColorTowerAt(boolean blau, int pos) {
         for (int h = 1; h <= 7; h++) {
             int idx = blau ? (B1 + (h - 1)) : (R1 + (h - 1));
             if (((bitboard[idx] >>> pos) & 1) != 0) return true;
@@ -111,21 +111,21 @@ public class Bitboard {
     /**
      * Hilft: liefert true, wenn auf 'sq' eine eigene Figur steht.
      */
-    private boolean isSameColorAt(boolean blau, int sq) {
+    public boolean isSameColorAt(boolean blau, int sq) {
         return blau ? isBluePiece(sq) : isRedPiece(sq);
     }
 
     /**
      * Hilft: liefert true, wenn auf 'sq' eine Gegnerfigur steht.
      */
-    private boolean isOpponentAt(boolean blau, int sq) {
+    public boolean isOpponentAt(boolean blau, int sq) {
         return blau ? isRedPiece(sq) : isBluePiece(sq);
     }
 
     /**
      * Liest die Turmhöhe der eigenen Farbe an Feld sq, oder 0 sonst.
      */
-    private int getTowerHeightAt(boolean blau, int sq) {
+    public int getTowerHeightAt(boolean blau, int sq) {
         int start = blau ? B1 : R1;
         for (int h = 1; h <= 7; h++) {
             if ((bitboard[start + (h - 1)] & (1L << sq)) != 0) return h;
@@ -136,7 +136,7 @@ public class Bitboard {
     /**
      * Prüft, ob auf einem Feld ein Guard beliebiger Farbe ist
      */
-    private boolean isGuardAt(boolean blau, int idx) {
+    public boolean isGuardAt(boolean blau, int idx) {
         int guardIdx = blau ? BG : RG;
         return ((bitboard[guardIdx] >>> idx) & 1) != 0;
     }
@@ -855,7 +855,7 @@ public class Bitboard {
                 }
             }
             if (positions[BG] >= 0) { // General Wert
-                score += 100000;
+                score += 10000;
             }
 
         } else {

@@ -56,7 +56,7 @@ public class JavaServerNew {
 
 
                         out.write(response.toString());
-                        out.newLine(); // wichtig für Python's readLine()
+                        out.newLine();
                         out.flush();
                     } catch (Exception e) {
                         e.printStackTrace();

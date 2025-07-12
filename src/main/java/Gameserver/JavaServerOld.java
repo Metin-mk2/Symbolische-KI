@@ -47,7 +47,7 @@ public class JavaServerOld {
 
 
                     out.write(response.toString());
-                    out.newLine(); // wichtig für Python's readLine()
+                    out.newLine();
                     out.flush();
                 }
             }

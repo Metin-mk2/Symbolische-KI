@@ -1,9 +1,6 @@
 
 
-import Prototyp2.AlphaBetaOld;
-import Prototyp2.Bitboard;
-import Prototyp2.Minimax;
-import Prototyp2.Move;
+import Prototyp2.*;
 import org.junit.jupiter.api.Test;
 
 import java.io.FileInputStream;
@@ -63,7 +60,7 @@ public class BitBoardTest {
         Prototyp2.Bitboard board = new Prototyp2.Bitboard();
         board.initPieceBitboards();
 
-        AlphaBetaOld ai = new AlphaBetaOld(5, true);
+        AlphaBetaNew ai = new AlphaBetaNew(5, true);
         int[] bestMove = ai.findBestMove(board);
         assertEquals(0,0);
         assertEquals(1,1);
@@ -77,7 +74,7 @@ public class BitBoardTest {
         board.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
 
 
-        AlphaBetaOld ai = new AlphaBetaOld(5, true);
+        AlphaBetaNew ai = new AlphaBetaNew(5, true);
         int[] bestMove = ai.findBestMove(board);
         assertEquals(0,0);
         assertEquals(1,1);
@@ -90,7 +87,7 @@ public class BitBoardTest {
     public void alpha_beta_test1(){
         Bitboard b = new Bitboard();
         b.buildBoard("7/2r4RG3/3r13/7/7/2b11b32/1b21BG3 b");
-        AlphaBetaOld ai = new AlphaBetaOld(2,true);
+        AlphaBetaNew ai = new AlphaBetaNew(2,true);
         int[] move = ai.findBestMove(b);
 
         int from =9;
@@ -105,7 +102,7 @@ public class BitBoardTest {
     public void alpha_beta_test2(){
         Bitboard b = new Bitboard();
         b.buildBoard("3RG3/7/3r53/7/3b43/7/3BG3 b");
-        AlphaBetaOld ai = new AlphaBetaOld(2,true);
+        AlphaBetaNew ai = new AlphaBetaNew(2,true);
         int[] move = ai.findBestMove(b);
 
         int from =3;

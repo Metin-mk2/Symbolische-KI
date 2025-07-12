@@ -151,25 +151,44 @@ public class Benchmarks{
 
     }
 
-    public static void benchmarkAlphaBetaEndGame(){
+    public static void benchmarkAlphaBetaOldEndGame(){
         Bitboard b = new Bitboard();
         b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
         b.printBoard();
         boolean blau = true; // oder false für rote KI
         long startTime = System.nanoTime();
-        int maxDepth = 5;
+        int maxDepth = 7;
         AlphaBetaOld ai = new AlphaBetaOld(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
         long endTime = System.nanoTime(); // Endzeit
         long duration = endTime - startTime; // Dauer in Nanosekunden
-        System.out.println("------------------------MinimaxEndGame------------------------");
+        System.out.println("------------------------benchmarkAlphaBetaOldEndGame------------------------");
         System.out.println("Dauer Minimax, mit Tiefe "+maxDepth+" : " + duration + " Nanosekunden");
         System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
-        System.out.println("Best Move: " + bestMove);
+        System.out.println("Best Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
         System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
         System.out.println("----------------------------------------------------------------");
         System.out.println();
+    }
 
+    public static void benchmarkAlphaBetaNewEndGame(){
+        Bitboard b = new Bitboard();
+        b.buildBoard("3RG1r1r1/2r14/3r43/7/7/2b34/1b21BG1b21 r");
+        b.printBoard();
+        boolean blau = true; // oder false für rote KI
+        long startTime = System.nanoTime();
+        int maxDepth = 7;
+        AlphaBetaNew ai = new AlphaBetaNew(maxDepth, blau);
+        int[] bestMove = ai.findBestMove(b);
+        long endTime = System.nanoTime(); // Endzeit
+        long duration = endTime - startTime; // Dauer in Nanosekunden
+        System.out.println("------------------------benchmarkAlphaBetaNewEndGame------------------------");
+        System.out.println("Dauer Minimax, mit Tiefe "+maxDepth+" : " + duration + " Nanosekunden");
+        System.out.println("Dauer zur Findung des besten Moves: " + (duration / 1_000_000) + " Millisekunden");
+        System.out.println("Best Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
+        System.out.println("Knoten ausgewertet: " + ai.getNodesEvaluated());
+        System.out.println("----------------------------------------------------------------");
+        System.out.println();
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -268,7 +287,7 @@ public class Benchmarks{
     }
 
 
-    public static void MetinVsKian(){
+    public static void OldKiVSNewKI(){
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
 
@@ -277,7 +296,7 @@ public class Benchmarks{
             System.out.println();
             System.out.println();
             if (b.blauAmZug){
-                System.out.println("Blau ist am Zug");
+                System.out.println("Alte KI ist am Zug");
                 AlphaBetaOld ai = new AlphaBetaOld(7,true);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
@@ -285,7 +304,7 @@ public class Benchmarks{
 
 
             }else {
-                System.out.println("Rot ist am Zug");
+                System.out.println("Neue KI ist am Zug");
                 AlphaBetaNew ai = new AlphaBetaNew(7,false);
                 int[] bestMove = ai.findBestMove(b);
                 System.out.println("Gewählter Move: " + b.getZugNotation(false,bestMove[0],bestMove[1]));
@@ -295,9 +314,9 @@ public class Benchmarks{
         }
         b.printBoard();
         if (b.blueWon){
-            System.out.println("Metin hat Gewonnen");
+            System.out.println("Alte KI hat Gewonnen");
         }else {
-            System.out.println("Kian hat Gewonnen");
+            System.out.println("Neue KI hat Gewonnen");
         }
     }
 
@@ -368,7 +387,7 @@ public class Benchmarks{
      * Beide Spieler sind KI
      * Zeitbegrenzung auf 2min jeweils pro Spieler
      * */
-    public static void KianKiVsKiTimeControlled() {
+    public static void NewKiVSNewKiTimeControlled() {
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
 
@@ -499,8 +518,6 @@ public class Benchmarks{
         AlphaBetaOld ai = new AlphaBetaOld(maxDepth, blau);
         int[] bestMove = ai.findBestMove(b);
         System.out.println("Bester move: "+b.getZugNotation(false,bestMove[0],bestMove[1]));
-
-
     }
 
     public static void getMoveTime(){
@@ -553,10 +570,7 @@ public class Benchmarks{
     ////////////                              Main                                                     ////////////
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public static void main(String[] args) {
-
-        MetinVsKian();
-
-
+        OldKiVSNewKI();
     }
 
 }
