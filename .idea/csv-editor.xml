@@ -10,6 +10,13 @@
             </Attribute>
           </value>
         </entry>
+        <entry key="/simulation_results2.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
         <entry key="diff.csv">
           <value>
             <Attribute>

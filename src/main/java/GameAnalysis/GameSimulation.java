@@ -27,11 +27,14 @@ public class GameSimulation {
         final long blueTimeUsed;
         final long redTimeUsed;
         final int moveCount;
-
+        final long blueNodesEvaluated; // Neu
+        final long redNodesEvaluated;  // Neu
+        //Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval,BlueNodes,RedNodes
         public GameResult(int gameNumber, Bitboard startBoard, Bitboard endBoard,
                           boolean blueWon, boolean timeout,
                           long blueTimeUsed, long redTimeUsed,
-                          int moveCount) {
+                          int moveCount,
+                          long blueNodesEvaluated, long redNodesEvaluated) { // Neu
             this.gameNumber = gameNumber;
             this.startBoard = startBoard;
             this.endBoard = endBoard;
@@ -40,6 +43,8 @@ public class GameSimulation {
             this.blueTimeUsed = blueTimeUsed;
             this.redTimeUsed = redTimeUsed;
             this.moveCount = moveCount;
+            this.blueNodesEvaluated = blueNodesEvaluated;
+            this.redNodesEvaluated = redNodesEvaluated;
         }
     }
 
@@ -51,8 +56,9 @@ public class GameSimulation {
         try (BufferedWriter bw =
                      Files.newBufferedWriter(CSV_PATH, CREATE, WRITE, APPEND)) {
 
+            // Header-Zeile anpassen:
             if (headerWritten.compareAndSet(false, true)) {
-                bw.write("Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval\n");
+                bw.write("Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval,BlueNodes,RedNodes\n");
             }
 
         } catch (IOException e) {
@@ -93,6 +99,8 @@ public class GameSimulation {
         long redTimeLeft = TOTAL_TIME_PER_PLAYER_NS;
         int moveCount = 0;
         boolean timeout = false;
+        long totalBlueNodes = 0; // Neu
+        long totalRedNodes = 0;  // Neu
 
         while (!board.gameOver && !timeout) {
             boolean isBlueTurn = board.blauAmZug;
@@ -102,6 +110,13 @@ public class GameSimulation {
             int[] move = engine.findBestMove(board,
                     isBlueTurn ? blueTimeLeft : redTimeLeft);
             long timeTaken = System.nanoTime() - startTime;
+
+            // Nodes zählen
+            if (isBlueTurn) {
+                totalBlueNodes += engine.getNodesEvaluated();
+            } else {
+                totalRedNodes += engine.getNodesEvaluated();
+            }
 
             if (move == null || move.length < 2) break;
 
@@ -132,9 +147,9 @@ public class GameSimulation {
                 board.blueWon, timeout,
                 TOTAL_TIME_PER_PLAYER_NS - blueTimeLeft,
                 TOTAL_TIME_PER_PLAYER_NS - redTimeLeft,
-                moveCount);
+                moveCount,
+                totalBlueNodes, totalRedNodes); // Neu
 
-        // Schreibe Ergebnis in CSV
         int blueStartEval = startBoard.evaluateBoard(true);
         writeCsvLine(res, blueStartEval);
 
@@ -145,21 +160,22 @@ public class GameSimulation {
         try (BufferedWriter bw = Files.newBufferedWriter(
                 CSV_PATH, CREATE, WRITE, APPEND)) {
 
-            // Berechne Züge pro Spieler
-            int blueMoves = (r.moveCount + 1) / 2;  // Blau beginnt immer
+            int blueMoves = (r.moveCount + 1) / 2;
             int redMoves = r.moveCount / 2;
 
             bw.write(String.format(Locale.US,
-                    "%d,%s,%d,%d,%.3f,%.3f,%d%n",
+                    "%d,%s,%d,%d,%.3f,%.3f,%d,%d,%d%n", // Neu: Nodes hinzugefügt
                     r.gameNumber,
                     r.blueWon ? "Blue" : "Red",
                     blueMoves,
                     redMoves,
                     r.blueTimeUsed / 1_000_000_000.0,
                     r.redTimeUsed / 1_000_000_000.0,
-                    blueStartEval));
+                    blueStartEval,
+                    r.blueNodesEvaluated,  // Neu
+                    r.redNodesEvaluated)); // Neu
         } catch (IOException e) {
-            System.err.println("CSV‑Schreibfehler: " + e.getMessage());
+            System.err.println("CSV-Schreibfehler: " + e.getMessage());
         }
     }
 
