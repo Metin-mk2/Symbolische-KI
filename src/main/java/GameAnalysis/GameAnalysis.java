@@ -7,6 +7,8 @@ import java.util.*;
 import java.util.List;
 
 import org.jfree.chart.*;
+import org.jfree.chart.axis.LogarithmicAxis;
+import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.plot.*;
 import org.jfree.data.category.*;
 import org.jfree.data.statistics.*;
@@ -63,9 +65,9 @@ public class GameAnalysis {
         }
     }
 
-    // In der loadGameData-Methode:
     private static List<GameRecord> loadGameData() {
         List<GameRecord> records = new ArrayList<>();
+        final int MAX_MOVES = 30000; // Maximale Anzahl an Zügen
 
         try (BufferedReader br = new BufferedReader(new FileReader(CSV_FILE))) {
             String line;
@@ -84,6 +86,13 @@ public class GameAnalysis {
                         String winner = values[1].trim();
                         int blueMoves = Integer.parseInt(values[2].trim());
                         int redMoves = Integer.parseInt(values[3].trim());
+
+                        // Filtere Spiele mit mehr als MAX_MOVES Zügen heraus
+                        int totalMoves = blueMoves + redMoves;
+                        if (totalMoves > MAX_MOVES) {
+                            continue; // Überspringe diesen Datensatz
+                        }
+
                         double blueTime = Double.parseDouble(values[4].trim());
                         double redTime = Double.parseDouble(values[5].trim());
                         int blueEval = Integer.parseInt(values[6].trim());
@@ -224,6 +233,7 @@ public class GameAnalysis {
         createNodesComparisonChart(records);
         createNodesOverTimeChart(records);
         createEvalWinRateChart(records);
+        createNodesWinCorrelationChart(records);
     }
     private static void createTimeUsageChart(List<GameRecord> records) {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
@@ -324,6 +334,11 @@ public class GameAnalysis {
                 dataset
         );
 
+        // Farben explizit setzen
+        CategoryPlot plot = chart.getCategoryPlot();
+        plot.getRenderer().setSeriesPaint(0, Color.BLUE);  // Erste Serie (Blau Siege) wird blau
+        plot.getRenderer().setSeriesPaint(1, Color.RED);   // Zweite Serie (Rot Siege) wird rot
+
         saveChart(chart, "eval_winrate.png");
     }
 
@@ -368,22 +383,23 @@ public class GameAnalysis {
         XYSeriesCollection dataset = new XYSeriesCollection();
 
         XYSeries blueWins = new XYSeries("Blau Siege");
-        records.stream()
-                .filter(r -> r.winner.equalsIgnoreCase("Blue"))
-                .forEach(r -> blueWins.add(r.blueStartEval, r.getTotalMoves()));
-
         XYSeries redWins = new XYSeries("Rot Siege");
-        records.stream()
-                .filter(r -> r.winner.equalsIgnoreCase("Red"))
-                .forEach(r -> redWins.add(r.blueStartEval, r.getTotalMoves()));
+
+        records.forEach(r -> {
+            if (r.winner.equalsIgnoreCase("Blue")) {
+                blueWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves())); // min 1 für log
+            } else {
+                redWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves()));
+            }
+        });
 
         dataset.addSeries(blueWins);
         dataset.addSeries(redWins);
 
         JFreeChart chart = ChartFactory.createScatterPlot(
-                "Startbewertung vs. Zuganzahl",
+                "Startbewertung vs. Zuganzahl (logarithmisch)",
                 "Startbewertung Blau",
-                "Zuganzahl",
+                "Zuganzahl (logarithmisch)",
                 dataset,
                 PlotOrientation.VERTICAL,
                 true,
@@ -391,14 +407,84 @@ public class GameAnalysis {
                 false
         );
 
-        // Styling für bessere Sichtbarkeit
         XYPlot plot = chart.getXYPlot();
+
+        // Logarithmische Y-Achse
+        LogarithmicAxis logAxis = new LogarithmicAxis("Zuganzahl (log)");
+        logAxis.setAllowNegativesFlag(false);
+        logAxis.setAutoRangeIncludesZero(false);
+        plot.setRangeAxis(logAxis);
+
+        // Styling
+        plot.getRenderer().setSeriesPaint(0, new Color(0, 0, 255, 100)); // Blau
+        plot.getRenderer().setSeriesPaint(1, new Color(255, 0, 0, 100)); // Rot
+        plot.getRenderer().setSeriesShape(0, new Ellipse2D.Double(-2, -2, 4, 4));
+        plot.getRenderer().setSeriesShape(1, new Ellipse2D.Double(-2, -2, 4, 4));
+
+        saveChart(chart, "eval_scatter_log.png");
+    }
+
+
+    private static JFreeChart createScatterChart(XYSeriesCollection dataset, String title) {
+        JFreeChart chart = ChartFactory.createScatterPlot(
+                title + " - Startbewertung vs. Zuganzahl",
+                "Startbewertung Blau",
+                "Zuganzahl",
+                dataset
+        );
+        // Styling wie oben...
+        return chart;
+    }
+
+    private static void createNodesWinCorrelationChart(List<GameRecord> records) {
+        // Gruppiere die Knotenanzahlen in Bereiche (in Millionen)
+        Map<Integer, Double[]> nodesRanges = new TreeMap<>();
+        int step = 5; // Schrittweite in Millionen Knoten
+
+        // Finde maximale Knotenanzahl für die Skalierung
+        long maxNodes = records.stream()
+                .mapToLong(r -> Math.max(r.blueNodes, r.redNodes))
+                .max()
+                .orElse(100_000_000);
+        int maxRange = (int)(maxNodes / 1_000_000) + step;
+
+        for (int i = 0; i <= maxRange; i += step) {
+            final long min = i * 1_000_000L;
+            final long max = (i + step) * 1_000_000L;
+
+            List<GameRecord> inRange = records.stream()
+                    .filter(r -> r.blueNodes >= min && r.blueNodes < max)
+                    .toList();
+
+            if (!inRange.isEmpty()) {
+                double blueWinRate = inRange.stream()
+                        .filter(r -> r.winner.equalsIgnoreCase("Blue"))
+                        .count() / (double) inRange.size();
+
+                nodesRanges.put(i, new Double[]{blueWinRate * 100, (1 - blueWinRate) * 100});
+            }
+        }
+
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        nodesRanges.forEach((range, rates) -> {
+            String rangeLabel = range + "-" + (range + step) + "M";
+            dataset.addValue(rates[0], "Blau Siege", rangeLabel);
+            dataset.addValue(rates[1], "Rot Siege", rangeLabel);
+        });
+
+        JFreeChart chart = ChartFactory.createStackedBarChart(
+                "Gewinnrate nach evaluierten Knoten (Blau)",
+                "Evaluierte Knoten (in Millionen)",
+                "Gewinnrate (%)",
+                dataset
+        );
+
+        // Farben anpassen für bessere Lesbarkeit
+        CategoryPlot plot = chart.getCategoryPlot();
         plot.getRenderer().setSeriesPaint(0, Color.BLUE);
         plot.getRenderer().setSeriesPaint(1, Color.RED);
-        plot.getRenderer().setSeriesShape(0, new Ellipse2D.Double(-3, -3, 6, 6));
-        plot.getRenderer().setSeriesShape(1, new Ellipse2D.Double(-3, -3, 6, 6));
 
-        saveChart(chart, "eval_scatter.png");
+        saveChart(chart, "nodes_win_correlation.png");
     }
 
     private static void saveChart(JFreeChart chart, String filename) {
@@ -410,4 +496,5 @@ public class GameAnalysis {
             System.err.println("Fehler beim Speichern des Diagramms: " + e.getMessage());
         }
     }
+
 }
