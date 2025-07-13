@@ -37,7 +37,6 @@ public class AlphaBetaOld {
             }
             alpha = Math.max(alpha, bestValue);
         }
-        System.out.println("Nodes evaluated: " + nodesEvaluated);
         return bestMove;
     }
 
@@ -149,7 +148,7 @@ public class AlphaBetaOld {
             }
         }
 
-        System.out.println("Nodes evaluated: " + nodesEvaluated);
+        //System.out.println("Nodes evaluated: " + nodesEvaluated);
         return bestMove;
     }
 

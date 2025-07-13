@@ -1,6 +1,7 @@
 package GameAnalysis;
 
 import Prototyp2.AlphaBetaNew;
+import Prototyp2.AlphaBetaOld;
 import Prototyp2.Bitboard;
 
 import java.util.*;
@@ -11,12 +12,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static java.nio.file.StandardOpenOption.*;
 
 public class GameSimulation {
-
-    private static final Path CSV_PATH = Paths.get("simulation_results.csv");
+    private static Path CSV_PATH;
     private static final AtomicBoolean headerWritten = new AtomicBoolean(false);
-
     private static final long TOTAL_TIME_PER_PLAYER_NS = 120_000_000_000L; // 2 Minuten
     private static final Random random = new Random();
+    private static boolean useOldVsNew = true;
 
     static class GameResult {
         final int gameNumber;
@@ -27,14 +27,14 @@ public class GameSimulation {
         final long blueTimeUsed;
         final long redTimeUsed;
         final int moveCount;
-        final long blueNodesEvaluated; // Neu
-        final long redNodesEvaluated;  // Neu
-        //Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval,BlueNodes,RedNodes
+        final long blueNodesEvaluated;
+        final long redNodesEvaluated;
+
         public GameResult(int gameNumber, Bitboard startBoard, Bitboard endBoard,
                           boolean blueWon, boolean timeout,
                           long blueTimeUsed, long redTimeUsed,
                           int moveCount,
-                          long blueNodesEvaluated, long redNodesEvaluated) { // Neu
+                          long blueNodesEvaluated, long redNodesEvaluated) {
             this.gameNumber = gameNumber;
             this.startBoard = startBoard;
             this.endBoard = endBoard;
@@ -49,18 +49,32 @@ public class GameSimulation {
     }
 
     public static void main(String[] args) {
-        int numGames = 10000; // Anzahl der Spiele
-        int maxDepth = 5;   // KI-Suchtiefe
-        int threads = Runtime.getRuntime().availableProcessors(); // Nutze alle Kerne
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Wähle den Spielmodus:");
+        System.out.println("1. Alte KI (Blau) vs Neue KI (Rot)");
+        System.out.println("2. Neue KI (Blau) vs Neue KI (Rot)");
+        System.out.print("Auswahl (1/2): ");
+        int choice = scanner.nextInt();
+        useOldVsNew = (choice == 1);
 
-        try (BufferedWriter bw =
-                     Files.newBufferedWriter(CSV_PATH, CREATE, WRITE, APPEND)) {
+        String modeFolder = useOldVsNew ? "OldVsNew" : "NewVsNew";
+        CSV_PATH = Paths.get(modeFolder, "simulation_results.csv");
 
-            // Header-Zeile anpassen:
+        try {
+            Files.createDirectories(CSV_PATH.getParent());
+        } catch (IOException e) {
+            System.err.println("Fehler beim Erstellen des Ordners: " + e.getMessage());
+            return;
+        }
+
+        int numGames = 10000;
+        int maxDepth = 5;
+        int threads = Runtime.getRuntime().availableProcessors();
+
+        try (BufferedWriter bw = Files.newBufferedWriter(CSV_PATH, CREATE, WRITE, APPEND)) {
             if (headerWritten.compareAndSet(false, true)) {
                 bw.write("Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval,BlueNodes,RedNodes\n");
             }
-
         } catch (IOException e) {
             System.err.println("Fehler beim Anlegen der CSV-Datei: " + e.getMessage());
             return;
@@ -69,13 +83,11 @@ public class GameSimulation {
         ExecutorService executor = Executors.newFixedThreadPool(threads);
         List<Future<GameResult>> futures = new ArrayList<>();
 
-        // Starte alle Spiele parallel
         for (int i = 0; i < numGames; i++) {
             final int gameNum = i + 1;
             futures.add(executor.submit(() -> playGame(gameNum, maxDepth)));
         }
 
-        // Sammle Ergebnisse
         List<GameResult> results = new ArrayList<>();
         for (Future<GameResult> future : futures) {
             try {
@@ -86,8 +98,6 @@ public class GameSimulation {
         }
 
         executor.shutdown();
-
-        // Analysiere und zeige Ergebnisse
         analyzeResults(results);
     }
 
@@ -99,28 +109,40 @@ public class GameSimulation {
         long redTimeLeft = TOTAL_TIME_PER_PLAYER_NS;
         int moveCount = 0;
         boolean timeout = false;
-        long totalBlueNodes = 0; // Neu
-        long totalRedNodes = 0;  // Neu
+        long totalBlueNodes = 0;
+        long totalRedNodes = 0;
 
         while (!board.gameOver && !timeout) {
             boolean isBlueTurn = board.blauAmZug;
-            AlphaBetaNew engine = new AlphaBetaNew(maxDepth, isBlueTurn);
 
-            long startTime = System.nanoTime();
-            int[] move = engine.findBestMove(board,
-                    isBlueTurn ? blueTimeLeft : redTimeLeft);
-            long timeTaken = System.nanoTime() - startTime;
-
-            // Nodes zählen
-            if (isBlueTurn) {
-                totalBlueNodes += engine.getNodesEvaluated();
+            int[] move;
+            long nodesEvaluated;
+            long startTime = System.nanoTime();  // Zeitmessung START
+            if (useOldVsNew) {
+                if (isBlueTurn) {
+                    AlphaBetaOld oldEngine = new AlphaBetaOld(maxDepth, isBlueTurn);
+                    move = oldEngine.findBestMove(board, blueTimeLeft);
+                    nodesEvaluated = oldEngine.getNodesEvaluated();
+                } else {
+                    AlphaBetaNew newEngine = new AlphaBetaNew(maxDepth, isBlueTurn);
+                    move = newEngine.findBestMove(board, redTimeLeft);
+                    nodesEvaluated = newEngine.getNodesEvaluated();
+                }
             } else {
-                totalRedNodes += engine.getNodesEvaluated();
+                AlphaBetaNew newEngine = new AlphaBetaNew(maxDepth, isBlueTurn);
+                move = newEngine.findBestMove(board, isBlueTurn ? blueTimeLeft : redTimeLeft);
+                nodesEvaluated = newEngine.getNodesEvaluated();
+            }
+            long timeTaken = System.nanoTime() - startTime;  // Zeitmessung ENDE
+
+            if (isBlueTurn) {
+                totalBlueNodes += nodesEvaluated;
+            } else {
+                totalRedNodes += nodesEvaluated;
             }
 
             if (move == null || move.length < 2) break;
 
-            // Zeit aktualisieren
             if (isBlueTurn) {
                 blueTimeLeft -= timeTaken;
                 if (blueTimeLeft <= 0) {
@@ -148,7 +170,7 @@ public class GameSimulation {
                 TOTAL_TIME_PER_PLAYER_NS - blueTimeLeft,
                 TOTAL_TIME_PER_PLAYER_NS - redTimeLeft,
                 moveCount,
-                totalBlueNodes, totalRedNodes); // Neu
+                totalBlueNodes, totalRedNodes);
 
         int blueStartEval = startBoard.evaluateBoard(true);
         writeCsvLine(res, blueStartEval);
@@ -156,26 +178,28 @@ public class GameSimulation {
         return res;
     }
 
+
+
     private static void writeCsvLine(GameResult r, int blueStartEval) {
-        try (BufferedWriter bw = Files.newBufferedWriter(
-                CSV_PATH, CREATE, WRITE, APPEND)) {
+        synchronized (CSV_PATH) {  // Synchronisation für Thread-Sicherheit
+            try (BufferedWriter bw = Files.newBufferedWriter(CSV_PATH, CREATE, WRITE, APPEND)) {
+                int blueMoves = (r.moveCount + 1) / 2;
+                int redMoves = r.moveCount / 2;
 
-            int blueMoves = (r.moveCount + 1) / 2;
-            int redMoves = r.moveCount / 2;
-
-            bw.write(String.format(Locale.US,
-                    "%d,%s,%d,%d,%.3f,%.3f,%d,%d,%d%n", // Neu: Nodes hinzugefügt
-                    r.gameNumber,
-                    r.blueWon ? "Blue" : "Red",
-                    blueMoves,
-                    redMoves,
-                    r.blueTimeUsed / 1_000_000_000.0,
-                    r.redTimeUsed / 1_000_000_000.0,
-                    blueStartEval,
-                    r.blueNodesEvaluated,  // Neu
-                    r.redNodesEvaluated)); // Neu
-        } catch (IOException e) {
-            System.err.println("CSV-Schreibfehler: " + e.getMessage());
+                bw.write(String.format(Locale.US,
+                        "%d,%s,%d,%d,%.3f,%.3f,%d,%d,%d%n",
+                        r.gameNumber,
+                        r.blueWon ? "Blue" : "Red",
+                        blueMoves,
+                        redMoves,
+                        r.blueTimeUsed / 1_000_000_000.0,
+                        r.redTimeUsed / 1_000_000_000.0,
+                        blueStartEval,
+                        r.blueNodesEvaluated,
+                        r.redNodesEvaluated));
+            } catch (IOException e) {
+                System.err.println("CSV-Schreibfehler: " + e.getMessage());
+            }
         }
     }
 
