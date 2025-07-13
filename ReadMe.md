@@ -7,13 +7,11 @@ Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower�
 
 ## Inhaltsverzeichnis
 1. [Überblick](#überblick)
-2. [Hauptfunktionen](#hauptfunktionen)
-3. [Leistungsoptimierungen](#leistungsoptimierungen)
-4. [Erste Schritte](#erste-schritte)
-5. [Architektur](#architektur)
-6. [Benchmark‑Ergebnisse](#benchmark-ergebnisse)
-7. [Zukünftige Arbeit](#zukünftige-arbeit)
-8. [Mitwirkende](#mitwirkende)
+2. [Hauptfunktionen](#Hauptfunktionen)
+3. [Spielsimulation und -analyse](#leistungsoptimierungen)
+4. [Gameserver Anbindung](#Gameserver Anbindung)
+5. [Benchmark‑Ergebnisse](#benchmark-ergebnisse)
+6. [Mitwirkende](#mitwirkende)
 
 ---
 
@@ -26,12 +24,12 @@ Die KI kombiniert eine **Bitboard‑Repräsentation** für extrem schnelle Zuger
 ## Hauptfunktionen
 
 ### 🧠 Bitboard-Implementierung
-Die zentrale Innovation ist die Bitboard-Repräsentation, die ermöglicht:
+Die Bitboard-Repräsentation, die ermöglicht:
 
 - Extrem schnelle Zugerzeugung durch Bitoperationen
 - Minimaler Speicherverbrauch durch Nutzung von primitiven `long`-Werten
 - Effiziente Bewertung durch Bitmasken
-- Zobrist-Hashing zur Zwischenspeicherung von Positionen
+
 
 ### 🔍 Suchalgorithmus
 Die Alpha-Beta-Suche bietet:
@@ -58,7 +56,7 @@ Die Bewertung berücksichtigt:
 
 ---
 
-## 🧪 Spielanalyse (GameAnalysis)
+## 🧪 Spielanalyse 
 
 Im Paket `GameAnalysis` befindet sich ein Analysemodul, das auf Basis einer CSV-Datei (`simulation_results.csv`) umfangreiche Auswertungen zu gespielten Partien durchführt:
 
@@ -87,12 +85,28 @@ Im Paket `GameAnalysis` befindet sich ein Analysemodul, das auf Basis einer CSV-
 
 ---
 
-## Erste Schritte
+## Gameserver Anbindung
 
-### Voraussetzungen
-- **Java 11** oder höher
-- **Maven** zum Bauen des Projekts
+### Server starten
 
-### Build
 ```bash
-mvn clean package
+# Game‑Server starten
+python src/main/pthon/gat-gameserver-main/server.py
+3 src/main/pthon/gat-gameserver-main/server.py
+```
+
+### Client starten
+```bash
+# Game‑Client starten
+python src/main/pthon/gat-gameserver-main/client.py
+```
+
+### Beispiel: `JavaServerNew` kompilieren und ausführen
+
+
+
+## Mitwirkende
+Metin Karagülle
+Kian Nuri
+Amar Kustura
+hussen Mohmed

@@ -17,13 +17,26 @@ import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 
 public class GameAnalysis {
-    private static final String CSV_FILE = "simulation_results.csv";
-    private static final String OUTPUT_FOLDER = "Analysis Results";
+    private static String CSV_FILE;
+    private static String OUTPUT_FOLDER;
 
     public static void main(String[] args) {
-        new File(OUTPUT_FOLDER).mkdirs();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Wähle den zu analysierenden Modus:");
+        System.out.println("1. Alte KI (Blau) vs Neue KI (Rot)");
+        System.out.println("2. Neue KI (Blau) vs Neue KI (Rot)");
+        System.out.print("Auswahl (1/2): ");
+        int choice = scanner.nextInt();
 
+        String modeFolder = (choice == 1) ? "OldVsNew" : "NewVsNew";
+        CSV_FILE = modeFolder + "/simulation_results.csv";
+        OUTPUT_FOLDER = modeFolder + "/Analytische Results";
+
+        new File(OUTPUT_FOLDER).mkdirs();
         List<GameRecord> records = loadGameData();
+
+        System.out.println("\nAnalysiere Daten aus: " + CSV_FILE);
+        System.out.println("Speichere Ergebnisse in: " + OUTPUT_FOLDER + "\n");
 
         System.out.println("=== Grundstatistiken ===");
         printBasicStats(records);
@@ -44,7 +57,6 @@ public class GameAnalysis {
         int blueStartEval;
         long blueNodes;
         long redNodes;
-        //Game,Winner,BlueMoves,RedMoves,BlueTime_s,RedTime_s,BlueStartEval,BlueNodes,RedNodes
 
         public GameRecord(int gameId, String winner, int blueMoves, int redMoves,
                           double blueTime, double redTime, int blueStartEval,
@@ -67,7 +79,7 @@ public class GameAnalysis {
 
     private static List<GameRecord> loadGameData() {
         List<GameRecord> records = new ArrayList<>();
-        final int MAX_MOVES = 30000; // Maximale Anzahl an Zügen
+        final int MAX_MOVES = 30000;
 
         try (BufferedReader br = new BufferedReader(new FileReader(CSV_FILE))) {
             String line;
@@ -87,17 +99,13 @@ public class GameAnalysis {
                         int blueMoves = Integer.parseInt(values[2].trim());
                         int redMoves = Integer.parseInt(values[3].trim());
 
-                        // Filtere Spiele mit mehr als MAX_MOVES Zügen heraus
                         int totalMoves = blueMoves + redMoves;
-                        if (totalMoves > MAX_MOVES) {
-                            continue; // Überspringe diesen Datensatz
-                        }
+                        if (totalMoves > MAX_MOVES) continue;
 
                         double blueTime = Double.parseDouble(values[4].trim());
                         double redTime = Double.parseDouble(values[5].trim());
                         int blueEval = Integer.parseInt(values[6].trim());
 
-                        // Nodes aus den zusätzlichen Spalten lesen
                         long blueNodes = values.length > 7 ? Long.parseLong(values[7].trim()) : 0;
                         long redNodes = values.length > 8 ? Long.parseLong(values[8].trim()) : 0;
 
@@ -109,13 +117,11 @@ public class GameAnalysis {
                                 blueNodes, redNodes));
                     } catch (NumberFormatException e) {
                         System.err.println("Fehler beim Parsen: " + line);
-                        e.printStackTrace();
                     }
                 }
             }
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen der CSV-Datei: " + e.getMessage());
-            e.printStackTrace();
         }
 
         return records;
@@ -127,8 +133,7 @@ public class GameAnalysis {
         long blueWins = records.stream().filter(r -> r.winner.equalsIgnoreCase("Blue")).count();
         long redWins = records.size() - blueWins;
 
-        // Change moves to getTotalMoves()
-        double avgMoves = records.stream().mapToInt(r -> r.getTotalMoves()).average().orElse(0);
+        double avgMoves = records.stream().mapToInt(GameRecord::getTotalMoves).average().orElse(0);
         double avgBlueTime = records.stream().mapToDouble(r -> r.blueTime).average().orElse(0);
         double avgRedTime = records.stream().mapToDouble(r -> r.redTime).average().orElse(0);
         double avgEval = records.stream().mapToInt(r -> r.blueStartEval).average().orElse(0);
@@ -153,34 +158,48 @@ public class GameAnalysis {
                         r.gameId, r.getTotalMoves(), r.winner, r.blueTime, r.redTime));
     }
 
-
-
     private static void analyzeWinCorrelation(List<GameRecord> records) {
-        // Calculate blueWins here
-        long blueWins = records.stream().filter(r -> r.winner.equalsIgnoreCase("Blue")).count();
+        if (records.isEmpty()) return;
 
+        long blueWins = records.stream().filter(r -> r.winner.equalsIgnoreCase("Blue")).count();
+        long redWins = records.size() - blueWins;
+
+        // Startbewertungsanalyse für beide Seiten
+        System.out.println("\n=== Startbewertungsanalyse ===");
+
+        // Für Blau-Siege vs Blau-Niederlagen
         double blueWinEvalAvg = records.stream()
                 .filter(r -> r.winner.equalsIgnoreCase("Blue"))
                 .mapToInt(r -> r.blueStartEval)
                 .average().orElse(0);
 
-        double redWinEvalAvg = records.stream()
+        double blueLoseEvalAvg = records.stream()
                 .filter(r -> r.winner.equalsIgnoreCase("Red"))
                 .mapToInt(r -> r.blueStartEval)
                 .average().orElse(0);
 
-        System.out.printf("\nDurchschn. Startbewertung bei Blau-Siegen: %.1f\n", blueWinEvalAvg);
-        System.out.printf("Durchschn. Startbewertung bei Rot-Siegen: %.1f\n", redWinEvalAvg);
-        System.out.printf("Bewertungsdifferenz: %.1f\n", blueWinEvalAvg - redWinEvalAvg);
+        System.out.printf("Blau - Startbewertung bei Siegen: %.1f\n", blueWinEvalAvg);
+        System.out.printf("Blau - Startbewertung bei Niederlagen: %.1f\n", blueLoseEvalAvg);
+        System.out.printf("Differenz: %.1f\n", blueWinEvalAvg - blueLoseEvalAvg);
 
+        // Für Rot-Siege vs Rot-Niederlagen (umgekehrte Perspektive)
+        double redWinEvalAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Red"))
+                .mapToInt(r -> -r.blueStartEval) // Rot-Perspektive ist inverse Bewertung
+                .average().orElse(0);
 
-        System.out.printf("\nDurchschn. Startbewertung bei Blau-Siegen: %.1f\n", blueWinEvalAvg);
-        System.out.printf("Durchschn. Startbewertung bei Rot-Siegen: %.1f\n", redWinEvalAvg);
-        System.out.printf("Bewertungsdifferenz: %.1f\n", blueWinEvalAvg - redWinEvalAvg);
+        double redLoseEvalAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Blue"))
+                .mapToInt(r -> -r.blueStartEval)
+                .average().orElse(0);
 
-        // Korrelationskoeffizient
+        System.out.printf("\nRot - Startbewertung bei Siegen: %.1f\n", redWinEvalAvg);
+        System.out.printf("Rot - Startbewertung bei Niederlagen: %.1f\n", redLoseEvalAvg);
+        System.out.printf("Differenz: %.1f\n", redWinEvalAvg - redLoseEvalAvg);
+
+        // Korrelation zwischen Startbewertung und Gewinn für Blau
         double evalSum = records.stream().mapToInt(r -> r.blueStartEval).sum();
-        double winSum = records.stream().mapToInt(r -> r.winner.equalsIgnoreCase("Blue") ? 1 : 0).sum();
+        double winSum = blueWins;
         double n = records.size();
 
         double numerator = n * records.stream()
@@ -192,37 +211,74 @@ public class GameAnalysis {
                         (n * winSum - Math.pow(winSum, 2))
         );
 
-        double correlation = numerator / denominator;
-        System.out.printf("Korrelation Startbewertung-Gewinn: %.2f\n", correlation);
+        double correlation = denominator != 0 ? numerator / denominator : 0;
+        System.out.printf("\nKorrelation Startbewertung-Gewinn (Blau): %.2f\n", correlation);
 
-        // Neue Korrelationsanalysen
+        // Knotenanalyse für beide Spieler
+        System.out.println("\n=== Knotenanalyse ===");
+
+        // Blau Knoten
         double blueWinNodesAvg = records.stream()
                 .filter(r -> r.winner.equalsIgnoreCase("Blue"))
                 .mapToLong(r -> r.blueNodes)
                 .average().orElse(0);
 
-        double redWinNodesAvg = records.stream()
+        double blueLoseNodesAvg = records.stream()
                 .filter(r -> r.winner.equalsIgnoreCase("Red"))
                 .mapToLong(r -> r.blueNodes)
                 .average().orElse(0);
 
-        System.out.printf("\nDurchschn. Blau Knoten bei Siegen: %.1f Mio\n", blueWinNodesAvg/1_000_000);
-        System.out.printf("Durchschn. Blau Knoten bei Niederlagen: %.1f Mio\n", redWinNodesAvg/1_000_000);
+        System.out.printf("Blau - Knoten bei Siegen: %.1f Mio\n", blueWinNodesAvg/1_000_000);
+        System.out.printf("Blau - Knoten bei Niederlagen: %.1f Mio\n", blueLoseNodesAvg/1_000_000);
+        System.out.printf("Differenz: %.1f Mio\n", (blueWinNodesAvg - blueLoseNodesAvg)/1_000_000);
 
-        // Korrelation zwischen Knotenanzahl und Gewinn
-        double nodesSum = records.stream().mapToLong(r -> r.blueNodes).sum();
+        // Rot Knoten
+        double redWinNodesAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Red"))
+                .mapToLong(r -> r.redNodes)
+                .average().orElse(0);
 
-        double nodesNumerator = records.size() * records.stream()
-                .mapToDouble(r -> r.blueNodes * (r.winner.equalsIgnoreCase("Blue") ? 1 : 0))
-                .sum() - nodesSum * blueWins;
+        double redLoseNodesAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Blue"))
+                .mapToLong(r -> r.redNodes)
+                .average().orElse(0);
 
-        double nodesDenominator = Math.sqrt(
-                (records.size() * records.stream().mapToDouble(r -> Math.pow(r.blueNodes, 2)).sum() - Math.pow(nodesSum, 2)) *
-                        (records.size() * blueWins - Math.pow(blueWins, 2))
-        );
+        System.out.printf("\nRot - Knoten bei Siegen: %.1f Mio\n", redWinNodesAvg/1_000_000);
+        System.out.printf("Rot - Knoten bei Niederlagen: %.1f Mio\n", redLoseNodesAvg/1_000_000);
+        System.out.printf("Differenz: %.1f Mio\n", (redWinNodesAvg - redLoseNodesAvg)/1_000_000);
 
-        double nodesCorrelation = nodesNumerator / nodesDenominator;
-        System.out.printf("Korrelation Blau-Knoten-Gewinn: %.2f\n", nodesCorrelation);
+        // Zeitanalyse für beide Spieler
+        System.out.println("\n=== Zeitanalyse ===");
+
+        // Blau Zeit
+        double blueWinTimeAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Blue"))
+                .mapToDouble(r -> r.blueTime)
+                .average().orElse(0);
+
+        double blueLoseTimeAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Red"))
+                .mapToDouble(r -> r.blueTime)
+                .average().orElse(0);
+
+        System.out.printf("Blau - Zeit bei Siegen: %.1fs\n", blueWinTimeAvg);
+        System.out.printf("Blau - Zeit bei Niederlagen: %.1fs\n", blueLoseTimeAvg);
+        System.out.printf("Differenz: %.1fs\n", blueWinTimeAvg - blueLoseTimeAvg);
+
+        // Rot Zeit
+        double redWinTimeAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Red"))
+                .mapToDouble(r -> r.redTime)
+                .average().orElse(0);
+
+        double redLoseTimeAvg = records.stream()
+                .filter(r -> r.winner.equalsIgnoreCase("Blue"))
+                .mapToDouble(r -> r.redTime)
+                .average().orElse(0);
+
+        System.out.printf("\nRot - Zeit bei Siegen: %.1fs\n", redWinTimeAvg);
+        System.out.printf("Rot - Zeit bei Niederlagen: %.1fs\n", redLoseTimeAvg);
+        System.out.printf("Differenz: %.1fs\n", redWinTimeAvg - redLoseTimeAvg);
     }
 
     private static void createCharts(List<GameRecord> records) {
@@ -231,10 +287,86 @@ public class GameAnalysis {
         createEvalScatterPlot(records);
         createTimeUsageChart(records);
         createNodesComparisonChart(records);
-        createNodesOverTimeChart(records);
         createEvalWinRateChart(records);
-        createNodesWinCorrelationChart(records);
     }
+
+    private static void createWinDistributionChart(List<GameRecord> records) {
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+
+        long blueWins = records.stream().filter(r -> r.winner.equalsIgnoreCase("Blue")).count();
+        long redWins = records.size() - blueWins;
+
+        dataset.addValue(blueWins, "Siege", "Blau");
+        dataset.addValue(redWins, "Siege", "Rot");
+
+        JFreeChart chart = ChartFactory.createBarChart(
+                "Siegesverteilung",
+                "Farbe",
+                "Anzahl Siege",
+                dataset
+        );
+
+        saveChart(chart, "win_distribution.png");
+    }
+
+    private static void createMovesHistogram(List<GameRecord> records) {
+        HistogramDataset dataset = new HistogramDataset();
+        double[] movesData = records.stream().mapToDouble(GameRecord::getTotalMoves).toArray();
+
+        dataset.addSeries("Zuganzahl", movesData, 20);
+
+        JFreeChart chart = ChartFactory.createHistogram(
+                "Verteilung der Zuganzahlen",
+                "Züge pro Spiel",
+                "Häufigkeit",
+                dataset
+        );
+
+        saveChart(chart, "moves_histogram.png");
+    }
+
+    private static void createEvalScatterPlot(List<GameRecord> records) {
+        XYSeriesCollection dataset = new XYSeriesCollection();
+
+        XYSeries blueWins = new XYSeries("Blau Siege");
+        XYSeries redWins = new XYSeries("Rot Siege");
+
+        records.forEach(r -> {
+            if (r.winner.equalsIgnoreCase("Blue")) {
+                blueWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves()));
+            } else {
+                redWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves()));
+            }
+        });
+
+        dataset.addSeries(blueWins);
+        dataset.addSeries(redWins);
+
+        JFreeChart chart = ChartFactory.createScatterPlot(
+                "Startbewertung vs. Zuganzahl (logarithmisch)",
+                "Startbewertung Blau",
+                "Zuganzahl (logarithmisch)",
+                dataset,
+                PlotOrientation.VERTICAL,
+                true,
+                true,
+                false
+        );
+
+        XYPlot plot = chart.getXYPlot();
+        LogarithmicAxis logAxis = new LogarithmicAxis("Zuganzahl (log)");
+        logAxis.setAllowNegativesFlag(false);
+        logAxis.setAutoRangeIncludesZero(false);
+        plot.setRangeAxis(logAxis);
+
+        plot.getRenderer().setSeriesPaint(0, new Color(0, 0, 255, 100));
+        plot.getRenderer().setSeriesPaint(1, new Color(255, 0, 0, 100));
+        plot.getRenderer().setSeriesShape(0, new Ellipse2D.Double(-2, -2, 4, 4));
+        plot.getRenderer().setSeriesShape(1, new Ellipse2D.Double(-2, -2, 4, 4));
+
+        saveChart(chart, "eval_scatter_log.png");
+    }
+
     private static void createTimeUsageChart(List<GameRecord> records) {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
@@ -273,34 +405,7 @@ public class GameAnalysis {
         saveChart(chart, "nodes_comparison.png");
     }
 
-    private static void createNodesOverTimeChart(List<GameRecord> records) {
-        XYSeriesCollection dataset = new XYSeriesCollection();
-
-        XYSeries blueSeries = new XYSeries("Blau");
-        XYSeries redSeries = new XYSeries("Rot");
-
-        records.stream()
-                .sorted(Comparator.comparingInt(r -> r.gameId))
-                .forEach(r -> {
-                    blueSeries.add(r.gameId, r.blueNodes);
-                    redSeries.add(r.gameId, r.redNodes);
-                });
-
-        dataset.addSeries(blueSeries);
-        dataset.addSeries(redSeries);
-
-        JFreeChart chart = ChartFactory.createXYLineChart(
-                "Evaluierte Knoten über die Spiele",
-                "Spiel-ID",
-                "Anzahl Knoten",
-                dataset
-        );
-
-        saveChart(chart, "nodes_over_time.png");
-    }
-
     private static void createEvalWinRateChart(List<GameRecord> records) {
-        // Gruppiere die Startbewertungen in Bereiche
         Map<Integer, Double[]> evalRanges = new TreeMap<>();
         int step = 50;
 
@@ -334,158 +439,14 @@ public class GameAnalysis {
                 dataset
         );
 
-        // Farben explizit setzen
-        CategoryPlot plot = chart.getCategoryPlot();
-        plot.getRenderer().setSeriesPaint(0, Color.BLUE);  // Erste Serie (Blau Siege) wird blau
-        plot.getRenderer().setSeriesPaint(1, Color.RED);   // Zweite Serie (Rot Siege) wird rot
-
-        saveChart(chart, "eval_winrate.png");
-    }
-
-    private static void createWinDistributionChart(List<GameRecord> records) {
-        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-
-        long blueWins = records.stream().filter(r -> r.winner.equalsIgnoreCase("Blue")).count();
-        long redWins = records.size() - blueWins;
-
-        dataset.addValue(blueWins, "Siege", "Blau");
-        dataset.addValue(redWins, "Siege", "Rot");
-
-        JFreeChart chart = ChartFactory.createBarChart(
-                "Siegesverteilung",
-                "Farbe",
-                "Anzahl Siege",
-                dataset
-        );
-
-        saveChart(chart, "win_distribution.png");
-    }
-
-    private static void createMovesHistogram(List<GameRecord> records) {
-        HistogramDataset dataset = new HistogramDataset();
-        // Change to getTotalMoves()
-        double[] movesData = records.stream().mapToDouble(r -> r.getTotalMoves()).toArray();
-
-        dataset.addSeries("Zuganzahl", movesData, 20);
-
-        JFreeChart chart = ChartFactory.createHistogram(
-                "Verteilung der Zuganzahlen",
-                "Züge pro Spiel",
-                "Häufigkeit",
-                dataset
-        );
-
-        saveChart(chart, "moves_histogram.png");
-    }
-
-
-    private static void createEvalScatterPlot(List<GameRecord> records) {
-        XYSeriesCollection dataset = new XYSeriesCollection();
-
-        XYSeries blueWins = new XYSeries("Blau Siege");
-        XYSeries redWins = new XYSeries("Rot Siege");
-
-        records.forEach(r -> {
-            if (r.winner.equalsIgnoreCase("Blue")) {
-                blueWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves())); // min 1 für log
-            } else {
-                redWins.add(r.blueStartEval, Math.max(1, r.getTotalMoves()));
-            }
-        });
-
-        dataset.addSeries(blueWins);
-        dataset.addSeries(redWins);
-
-        JFreeChart chart = ChartFactory.createScatterPlot(
-                "Startbewertung vs. Zuganzahl (logarithmisch)",
-                "Startbewertung Blau",
-                "Zuganzahl (logarithmisch)",
-                dataset,
-                PlotOrientation.VERTICAL,
-                true,
-                true,
-                false
-        );
-
-        XYPlot plot = chart.getXYPlot();
-
-        // Logarithmische Y-Achse
-        LogarithmicAxis logAxis = new LogarithmicAxis("Zuganzahl (log)");
-        logAxis.setAllowNegativesFlag(false);
-        logAxis.setAutoRangeIncludesZero(false);
-        plot.setRangeAxis(logAxis);
-
-        // Styling
-        plot.getRenderer().setSeriesPaint(0, new Color(0, 0, 255, 100)); // Blau
-        plot.getRenderer().setSeriesPaint(1, new Color(255, 0, 0, 100)); // Rot
-        plot.getRenderer().setSeriesShape(0, new Ellipse2D.Double(-2, -2, 4, 4));
-        plot.getRenderer().setSeriesShape(1, new Ellipse2D.Double(-2, -2, 4, 4));
-
-        saveChart(chart, "eval_scatter_log.png");
-    }
-
-
-    private static JFreeChart createScatterChart(XYSeriesCollection dataset, String title) {
-        JFreeChart chart = ChartFactory.createScatterPlot(
-                title + " - Startbewertung vs. Zuganzahl",
-                "Startbewertung Blau",
-                "Zuganzahl",
-                dataset
-        );
-        // Styling wie oben...
-        return chart;
-    }
-
-    private static void createNodesWinCorrelationChart(List<GameRecord> records) {
-        // Gruppiere die Knotenanzahlen in Bereiche (in Millionen)
-        Map<Integer, Double[]> nodesRanges = new TreeMap<>();
-        int step = 5; // Schrittweite in Millionen Knoten
-
-        // Finde maximale Knotenanzahl für die Skalierung
-        long maxNodes = records.stream()
-                .mapToLong(r -> Math.max(r.blueNodes, r.redNodes))
-                .max()
-                .orElse(100_000_000);
-        int maxRange = (int)(maxNodes / 1_000_000) + step;
-
-        for (int i = 0; i <= maxRange; i += step) {
-            final long min = i * 1_000_000L;
-            final long max = (i + step) * 1_000_000L;
-
-            List<GameRecord> inRange = records.stream()
-                    .filter(r -> r.blueNodes >= min && r.blueNodes < max)
-                    .toList();
-
-            if (!inRange.isEmpty()) {
-                double blueWinRate = inRange.stream()
-                        .filter(r -> r.winner.equalsIgnoreCase("Blue"))
-                        .count() / (double) inRange.size();
-
-                nodesRanges.put(i, new Double[]{blueWinRate * 100, (1 - blueWinRate) * 100});
-            }
-        }
-
-        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
-        nodesRanges.forEach((range, rates) -> {
-            String rangeLabel = range + "-" + (range + step) + "M";
-            dataset.addValue(rates[0], "Blau Siege", rangeLabel);
-            dataset.addValue(rates[1], "Rot Siege", rangeLabel);
-        });
-
-        JFreeChart chart = ChartFactory.createStackedBarChart(
-                "Gewinnrate nach evaluierten Knoten (Blau)",
-                "Evaluierte Knoten (in Millionen)",
-                "Gewinnrate (%)",
-                dataset
-        );
-
-        // Farben anpassen für bessere Lesbarkeit
         CategoryPlot plot = chart.getCategoryPlot();
         plot.getRenderer().setSeriesPaint(0, Color.BLUE);
         plot.getRenderer().setSeriesPaint(1, Color.RED);
 
-        saveChart(chart, "nodes_win_correlation.png");
+        saveChart(chart, "eval_winrate.png");
     }
+
+
 
     private static void saveChart(JFreeChart chart, String filename) {
         try {
@@ -496,5 +457,4 @@ public class GameAnalysis {
             System.err.println("Fehler beim Speichern des Diagramms: " + e.getMessage());
         }
     }
-
 }

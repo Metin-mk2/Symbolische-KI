@@ -94,6 +94,7 @@ public class GameSimulation {
                 results.add(future.get());
             } catch (Exception e) {
                 System.err.println("Spiel fehlgeschlagen: " + e.getMessage());
+
             }
         }
 
@@ -103,7 +104,7 @@ public class GameSimulation {
 
     private static GameResult playGame(int gameNumber, int maxDepth) {
         Bitboard board = createValidStartBoard();
-        Bitboard startBoard = board.deepCopy();
+        Bitboard startBoard = board.deepCopy();  // Kopie des Startboards
 
         long blueTimeLeft = TOTAL_TIME_PER_PLAYER_NS;
         long redTimeLeft = TOTAL_TIME_PER_PLAYER_NS;
@@ -117,7 +118,7 @@ public class GameSimulation {
 
             int[] move;
             long nodesEvaluated;
-            long startTime = System.nanoTime();  // Zeitmessung START
+            long startTime = System.nanoTime();
             if (useOldVsNew) {
                 if (isBlueTurn) {
                     AlphaBetaOld oldEngine = new AlphaBetaOld(maxDepth, isBlueTurn);
@@ -133,7 +134,7 @@ public class GameSimulation {
                 move = newEngine.findBestMove(board, isBlueTurn ? blueTimeLeft : redTimeLeft);
                 nodesEvaluated = newEngine.getNodesEvaluated();
             }
-            long timeTaken = System.nanoTime() - startTime;  // Zeitmessung ENDE
+            long timeTaken = System.nanoTime() - startTime;
 
             if (isBlueTurn) {
                 totalBlueNodes += nodesEvaluated;
@@ -148,6 +149,9 @@ public class GameSimulation {
                 if (blueTimeLeft <= 0) {
                     timeout = true;
                     board.blueWon = false;
+                    System.out.println("\n--- BLUE TIMEOUT ---");
+                    System.out.println("Startboard (Game " + gameNumber + "):");
+                    startBoard.printBoard();  // Startboard ausgeben
                     break;
                 }
             } else {
@@ -155,6 +159,9 @@ public class GameSimulation {
                 if (redTimeLeft <= 0) {
                     timeout = true;
                     board.blueWon = true;
+                    System.out.println("\n--- RED TIMEOUT ---");
+                    System.out.println("Startboard (Game " + gameNumber + "):");
+                    startBoard.printBoard();  // Startboard ausgeben
                     break;
                 }
             }

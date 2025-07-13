@@ -10,6 +10,9 @@ version = "1.0-SNAPSHOT"
 repositories {
     mavenCentral()
 }
+application {
+    mainClass.set("Gameserver.JavaServerNew")  // Hauptklasse festlegen
+}
 
 dependencies {
     // Testing
