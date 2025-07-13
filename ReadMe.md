@@ -7,12 +7,10 @@ Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower�
 
 ## Inhaltsverzeichnis
 1. [Überblick](#überblick)
-2. [Hauptfunktionen](#Hauptfunktionen)
-3. [Spielsimulation und -analyse](#leistungsoptimierungen)
-4. [Gameserver Anbindung](#Gameserver Anbindung)
-5. [Benchmark‑Ergebnisse](#benchmark-ergebnisse)
-6. [Mitwirkende](#mitwirkende)
-
+2. [Hauptfunktionen](#hauptfunktionen)
+3. [Spielanalyse](#spielanalyse)
+4. [Gameserver-Anbindung](#gameserver-anbindung)
+5. [Mitwirkende](#mitwirkende)
 ---
 
 ## Überblick
@@ -56,7 +54,7 @@ Die Bewertung berücksichtigt:
 
 ---
 
-## 🧪 Spielanalyse 
+## Spielanalyse
 
 Im Paket `GameAnalysis` befindet sich ein Analysemodul, das auf Basis einer CSV-Datei (`simulation_results.csv`) umfangreiche Auswertungen zu gespielten Partien durchführt:
 
@@ -85,8 +83,13 @@ Im Paket `GameAnalysis` befindet sich ein Analysemodul, das auf Basis einer CSV-
 
 ---
 
-## Gameserver Anbindung
+## Gameserver-Anbindung
 
+### Java Server starten
+Navigiere zu src/main/java/GameServer und starte dort die Klasse JavaServerNew.
+Hinweis: Der Server läuft standardmäßig auf Port 5001.
+Bei Änderungen am Port passe bitte die entsprechende Variable in der Datei an und stimme 
+die Clients darauf ab.
 ### Server starten
 
 ```bash
