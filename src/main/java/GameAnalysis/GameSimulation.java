@@ -1,9 +1,20 @@
-package Prototyp2;
+package GameAnalysis;
+
+import Prototyp2.AlphaBetaNew;
+import Prototyp2.Bitboard;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.io.*;
+import java.nio.file.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import static java.nio.file.StandardOpenOption.*;
 
 public class GameSimulation {
+
+    private static final Path CSV_PATH = Paths.get("simulation_results.csv");
+    private static final AtomicBoolean headerWritten = new AtomicBoolean(false);
+
     private static final long TOTAL_TIME_PER_PLAYER_NS = 120_000_000_000L; // 2 Minuten
     private static final Random random = new Random();
 
@@ -33,9 +44,21 @@ public class GameSimulation {
     }
 
     public static void main(String[] args) {
-        int numGames = 100; // Anzahl der Spiele
+        int numGames = 10000; // Anzahl der Spiele
         int maxDepth = 5;   // KI-Suchtiefe
         int threads = Runtime.getRuntime().availableProcessors(); // Nutze alle Kerne
+
+        try (BufferedWriter bw =
+                     Files.newBufferedWriter(CSV_PATH, CREATE, WRITE, APPEND)) {
+
+            if (headerWritten.compareAndSet(false, true)) {
+                bw.write("Game,Winner,Moves,BlueTime_s,BlueStartEval\n");
+            }
+
+        } catch (IOException e) {
+            System.err.println("Fehler beim Anlegen der CSV-Datei: " + e.getMessage());
+            return;   // ggf. Programm abbrechen
+        }
 
         ExecutorService executor = Executors.newFixedThreadPool(threads);
         List<Future<GameResult>> futures = new ArrayList<>();
@@ -103,14 +126,35 @@ public class GameSimulation {
             moveCount++;
         }
 
-        return new GameResult(
+        GameResult res = new GameResult(
                 gameNumber,
                 startBoard, board,
                 board.blueWon, timeout,
                 TOTAL_TIME_PER_PLAYER_NS - blueTimeLeft,
                 TOTAL_TIME_PER_PLAYER_NS - redTimeLeft,
-                moveCount
-        );
+                moveCount);
+
+        /* ———  sofort nach Beendigung in CSV schreiben ——— */
+        int blueStartEval = startBoard.evaluateBoard(true);
+        writeCsvLine(res, blueStartEval);
+
+        return res;
+    }
+    /** Schreibe eine Zeile im CSV‑Format. Thread‑safe durch Files.newBufferedWriter(… APPEND) */
+    private static void writeCsvLine(GameResult r, int blueStartEval) {
+        try (BufferedWriter bw = Files.newBufferedWriter(
+                CSV_PATH, CREATE, WRITE, APPEND)) {
+
+            bw.write(String.format(Locale.US,
+                    "%d,%s,%d,%.3f,%d%n",
+                    r.gameNumber,
+                    r.blueWon ? "Blue" : "Red",
+                    r.moveCount,
+                    r.blueTimeUsed / 1_000_000_000.0,
+                    blueStartEval));
+        } catch (IOException e) {
+            System.err.println("CSV‑Schreibfehler: " + e.getMessage());
+        }
     }
 
     private static void analyzeResults(List<GameResult> results) {
@@ -172,20 +216,31 @@ public class GameSimulation {
     }
 
     private static Bitboard createValidStartBoard() {
-        Bitboard board = new Bitboard();
+        while (true) {
+            Bitboard board = new Bitboard();
 
-        // Guards platzieren
-        placeGuard(board, true);
-        placeGuard(board, false);
+            // Guards platzieren
+            placeGuard(board, true);
+            placeGuard(board, false);
 
-        // Türme platzieren (3-5 pro Spieler)
-        placeTowers(board, true, 3 + random.nextInt(3));
-        placeTowers(board, false, 3 + random.nextInt(3));
+            // Türme platzieren (3-5 pro Spieler)
+            placeTowers(board, true, 3 + random.nextInt(3));
+            placeTowers(board, false, 3 + random.nextInt(3));
 
-        board.updateOccupancies();
-        board.updatePositions();
-        board.gameOver = false;
-        return board;
+            board.updateOccupancies();
+            board.updatePositions();
+
+            // Bewertung prüfen
+            int blueEval = board.evaluateBoard(true);
+            int evalDiff = Math.abs(blueEval);
+            board.gameOver=false;
+
+            if (evalDiff <= 200) {
+                return board;
+            }
+
+            //System.out.printf("Verworfenes Board - Bewertungsdiff %d > 200. Neuversuch...\n", evalDiff);
+        }
     }
 
     private static void placeGuard(Bitboard board, boolean isBlue) {
@@ -536,5 +591,306 @@ Durchschnittliche Spielstatistiken:
   Züge/Spiel: 937,9
   Blau Zeit: 14,6s
   Rot Zeit: 13,8s
+
+=== GESAMTERGEBNISSE ===
+94 Spiele durchgeführt
+
+Spiel 1: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: -22, Rot: 22
+  Zeit - Blau: 0,5s, Rot: 0,5s
+Spiel 2: Blau gewinnt  (Züge: 29)
+  Startbewertung - Blau: -92, Rot: 92
+  Zeit - Blau: 0,6s, Rot: 0,5s
+Spiel 3: Rot gewinnt  (Züge: 16)
+  Startbewertung - Blau: -144, Rot: 144
+  Zeit - Blau: 0,3s, Rot: 0,4s
+Spiel 4: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: 176, Rot: -176
+  Zeit - Blau: 0,9s, Rot: 0,4s
+Spiel 5: Rot gewinnt  (Züge: 18)
+  Startbewertung - Blau: -112, Rot: 112
+  Zeit - Blau: 0,5s, Rot: 0,3s
+Spiel 6: Blau gewinnt  (Züge: 4425)
+  Startbewertung - Blau: -46, Rot: 46
+  Zeit - Blau: 101,1s, Rot: 119,5s
+Spiel 7: Blau gewinnt  (Züge: 35472)
+  Startbewertung - Blau: -39, Rot: 39
+  Zeit - Blau: 119,5s, Rot: 81,5s
+Spiel 8: Blau gewinnt  (Züge: 29)
+  Startbewertung - Blau: 36, Rot: -36
+  Zeit - Blau: 1,3s, Rot: 0,9s
+Spiel 9: Blau gewinnt  (Züge: 7398)
+  Startbewertung - Blau: 41, Rot: -41
+  Zeit - Blau: 119,5s, Rot: 108,7s
+Spiel 10: Blau gewinnt  (Züge: 15)
+  Startbewertung - Blau: 130, Rot: -130
+  Zeit - Blau: 1,3s, Rot: 0,8s
+Spiel 11: Blau gewinnt  (Züge: 21)
+  Startbewertung - Blau: 183, Rot: -183
+  Zeit - Blau: 0,4s, Rot: 0,2s
+Spiel 12: Blau gewinnt  (Züge: 39)
+  Startbewertung - Blau: 177, Rot: -177
+  Zeit - Blau: 1,9s, Rot: 0,7s
+Spiel 13: Blau gewinnt  (Züge: 23)
+  Startbewertung - Blau: 180, Rot: -180
+  Zeit - Blau: 0,6s, Rot: 0,3s
+Spiel 14: Rot gewinnt  (Züge: 18)
+  Startbewertung - Blau: -193, Rot: 193
+  Zeit - Blau: 0,5s, Rot: 0,9s
+Spiel 16: Rot gewinnt  (Züge: 28)
+  Startbewertung - Blau: -118, Rot: 118
+  Zeit - Blau: 0,6s, Rot: 0,9s
+Spiel 17: Blau gewinnt  (Züge: 9)
+  Startbewertung - Blau: -68, Rot: 68
+  Zeit - Blau: 0,6s, Rot: 0,4s
+Spiel 18: Blau gewinnt  (Züge: 5292)
+  Startbewertung - Blau: 42, Rot: -42
+  Zeit - Blau: 119,5s, Rot: 44,2s
+Spiel 19: Rot gewinnt  (Züge: 38)
+  Startbewertung - Blau: 2, Rot: -2
+  Zeit - Blau: 6,7s, Rot: 3,0s
+Spiel 20: Rot gewinnt  (Züge: 44)
+  Startbewertung - Blau: 45, Rot: -45
+  Zeit - Blau: 0,6s, Rot: 0,5s
+Spiel 21: Blau gewinnt  (Züge: 1638)
+  Startbewertung - Blau: 43, Rot: -43
+  Zeit - Blau: 119,5s, Rot: 93,5s
+Spiel 22: Rot gewinnt  (Züge: 10)
+  Startbewertung - Blau: -29, Rot: 29
+  Zeit - Blau: 1,0s, Rot: 0,6s
+Spiel 23: Blau gewinnt  (Züge: 21)
+  Startbewertung - Blau: 168, Rot: -168
+  Zeit - Blau: 1,4s, Rot: 1,4s
+Spiel 24: Blau gewinnt  (Züge: 4308)
+  Startbewertung - Blau: 193, Rot: -193
+  Zeit - Blau: 119,5s, Rot: 47,2s
+Spiel 25: Rot gewinnt  (Züge: 16)
+  Startbewertung - Blau: -78, Rot: 78
+  Zeit - Blau: 1,1s, Rot: 1,6s
+Spiel 26: Rot gewinnt  (Züge: 8)
+  Startbewertung - Blau: 50, Rot: -50
+  Zeit - Blau: 1,3s, Rot: 0,7s
+Spiel 28: Blau gewinnt  (Züge: 49)
+  Startbewertung - Blau: -106, Rot: 106
+  Zeit - Blau: 6,3s, Rot: 4,3s
+Spiel 29: Blau gewinnt  (Züge: 9)
+  Startbewertung - Blau: -69, Rot: 69
+  Zeit - Blau: 1,1s, Rot: 0,8s
+Spiel 30: Blau gewinnt  (Züge: 27)
+  Startbewertung - Blau: -3, Rot: 3
+  Zeit - Blau: 0,9s, Rot: 1,3s
+Spiel 31: Blau gewinnt  (Züge: 19)
+  Startbewertung - Blau: 114, Rot: -114
+  Zeit - Blau: 0,8s, Rot: 0,4s
+Spiel 32: Blau gewinnt  (Züge: 9)
+  Startbewertung - Blau: -41, Rot: 41
+  Zeit - Blau: 0,4s, Rot: 0,2s
+Spiel 33: Rot gewinnt  (Züge: 24)
+  Startbewertung - Blau: -148, Rot: 148
+  Zeit - Blau: 1,2s, Rot: 1,6s
+Spiel 34: Rot gewinnt  (Züge: 34)
+  Startbewertung - Blau: 169, Rot: -169
+  Zeit - Blau: 2,3s, Rot: 0,9s
+Spiel 36: Blau gewinnt  (Züge: 1183)
+  Startbewertung - Blau: -170, Rot: 170
+  Zeit - Blau: 39,5s, Rot: 119,5s
+Spiel 37: Rot gewinnt  (Züge: 22)
+  Startbewertung - Blau: -169, Rot: 169
+  Zeit - Blau: 1,0s, Rot: 2,0s
+Spiel 38: Rot gewinnt  (Züge: 32)
+  Startbewertung - Blau: -15, Rot: 15
+  Zeit - Blau: 2,8s, Rot: 1,7s
+Spiel 39: Blau gewinnt  (Züge: 15)
+  Startbewertung - Blau: 6, Rot: -6
+  Zeit - Blau: 0,8s, Rot: 0,5s
+Spiel 40: Blau gewinnt  (Züge: 19)
+  Startbewertung - Blau: -79, Rot: 79
+  Zeit - Blau: 1,5s, Rot: 1,5s
+Spiel 41: Rot gewinnt  (Züge: 30)
+  Startbewertung - Blau: -102, Rot: 102
+  Zeit - Blau: 0,7s, Rot: 1,3s
+Spiel 42: Blau gewinnt  (Züge: 1216)
+  Startbewertung - Blau: 114, Rot: -114
+  Zeit - Blau: 119,5s, Rot: 59,9s
+Spiel 43: Rot gewinnt  (Züge: 14)
+  Startbewertung - Blau: -189, Rot: 189
+  Zeit - Blau: 0,8s, Rot: 1,9s
+Spiel 44: Blau gewinnt  (Züge: 1756)
+  Startbewertung - Blau: -104, Rot: 104
+  Zeit - Blau: 119,5s, Rot: 77,3s
+Spiel 45: Blau gewinnt  (Züge: 13)
+  Startbewertung - Blau: -23, Rot: 23
+  Zeit - Blau: 0,7s, Rot: 0,6s
+Spiel 46: Blau gewinnt  (Züge: 23)
+  Startbewertung - Blau: -5, Rot: 5
+  Zeit - Blau: 0,9s, Rot: 0,8s
+Spiel 47: Blau gewinnt  (Züge: 1725)
+  Startbewertung - Blau: -102, Rot: 102
+  Zeit - Blau: 33,7s, Rot: 119,5s
+Spiel 48: Rot gewinnt  (Züge: 46)
+  Startbewertung - Blau: -180, Rot: 180
+  Zeit - Blau: 1,3s, Rot: 2,3s
+Spiel 49: Blau gewinnt  (Züge: 21)
+  Startbewertung - Blau: 96, Rot: -96
+  Zeit - Blau: 1,7s, Rot: 1,1s
+Spiel 50: Rot gewinnt  (Züge: 38)
+  Startbewertung - Blau: 16, Rot: -16
+  Zeit - Blau: 2,2s, Rot: 1,9s
+Spiel 51: Blau gewinnt  (Züge: 4856)
+  Startbewertung - Blau: -40, Rot: 40
+  Zeit - Blau: 119,5s, Rot: 85,1s
+Spiel 52: Rot gewinnt  (Züge: 16)
+  Startbewertung - Blau: -49, Rot: 49
+  Zeit - Blau: 1,1s, Rot: 2,2s
+Spiel 53: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: 74, Rot: -74
+  Zeit - Blau: 1,5s, Rot: 1,1s
+Spiel 54: Rot gewinnt  (Züge: 20)
+  Startbewertung - Blau: 61, Rot: -61
+  Zeit - Blau: 2,8s, Rot: 2,1s
+Spiel 55: Rot gewinnt  (Züge: 26)
+  Startbewertung - Blau: -190, Rot: 190
+  Zeit - Blau: 0,7s, Rot: 0,8s
+Spiel 56: Blau gewinnt  (Züge: 23)
+  Startbewertung - Blau: -151, Rot: 151
+  Zeit - Blau: 0,7s, Rot: 0,8s
+Spiel 57: Rot gewinnt  (Züge: 14)
+  Startbewertung - Blau: -161, Rot: 161
+  Zeit - Blau: 1,1s, Rot: 0,8s
+Spiel 58: Blau gewinnt  (Züge: 35)
+  Startbewertung - Blau: -7, Rot: 7
+  Zeit - Blau: 2,2s, Rot: 1,3s
+Spiel 59: Rot gewinnt  (Züge: 26)
+  Startbewertung - Blau: 72, Rot: -72
+  Zeit - Blau: 1,3s, Rot: 0,7s
+Spiel 60: Rot gewinnt  (Züge: 28)
+  Startbewertung - Blau: -50, Rot: 50
+  Zeit - Blau: 1,8s, Rot: 3,3s
+Spiel 61: Rot gewinnt  (Züge: 32)
+  Startbewertung - Blau: -154, Rot: 154
+  Zeit - Blau: 0,5s, Rot: 1,0s
+Spiel 62: Blau gewinnt  (Züge: 11796)
+  Startbewertung - Blau: -68, Rot: 68
+  Zeit - Blau: 119,5s, Rot: 79,7s
+Spiel 63: Blau gewinnt  (Züge: 27)
+  Startbewertung - Blau: -81, Rot: 81
+  Zeit - Blau: 1,6s, Rot: 1,5s
+Spiel 64: Blau gewinnt  (Züge: 13)
+  Startbewertung - Blau: 82, Rot: -82
+  Zeit - Blau: 1,0s, Rot: 0,3s
+Spiel 66: Rot gewinnt  (Züge: 24)
+  Startbewertung - Blau: -138, Rot: 138
+  Zeit - Blau: 1,6s, Rot: 2,4s
+Spiel 67: Blau gewinnt  (Züge: 2132)
+  Startbewertung - Blau: 26, Rot: -26
+  Zeit - Blau: 119,5s, Rot: 56,1s
+Spiel 68: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: 191, Rot: -191
+  Zeit - Blau: 1,1s, Rot: 0,5s
+Spiel 69: Blau gewinnt  (Züge: 5745)
+  Startbewertung - Blau: -91, Rot: 91
+  Zeit - Blau: 60,4s, Rot: 119,5s
+Spiel 70: Rot gewinnt  (Züge: 14)
+  Startbewertung - Blau: -83, Rot: 83
+  Zeit - Blau: 1,0s, Rot: 0,9s
+Spiel 71: Blau gewinnt  (Züge: 45)
+  Startbewertung - Blau: 43, Rot: -43
+  Zeit - Blau: 1,5s, Rot: 0,7s
+Spiel 72: Blau gewinnt  (Züge: 12147)
+  Startbewertung - Blau: -96, Rot: 96
+  Zeit - Blau: 63,0s, Rot: 119,5s
+Spiel 73: Blau gewinnt  (Züge: 19)
+  Startbewertung - Blau: 146, Rot: -146
+  Zeit - Blau: 1,1s, Rot: 0,8s
+Spiel 74: Rot gewinnt  (Züge: 22)
+  Startbewertung - Blau: 60, Rot: -60
+  Zeit - Blau: 1,3s, Rot: 1,3s
+Spiel 75: Blau gewinnt  (Züge: 5442)
+  Startbewertung - Blau: 99, Rot: -99
+  Zeit - Blau: 119,5s, Rot: 38,6s
+Spiel 76: Blau gewinnt  (Züge: 25)
+  Startbewertung - Blau: -138, Rot: 138
+  Zeit - Blau: 0,9s, Rot: 1,7s
+Spiel 77: Blau gewinnt  (Züge: 9)
+  Startbewertung - Blau: 33, Rot: -33
+  Zeit - Blau: 0,3s, Rot: 0,3s
+Spiel 78: Rot gewinnt  (Züge: 5140)
+  Startbewertung - Blau: 189, Rot: -189
+  Zeit - Blau: 119,5s, Rot: 24,6s
+Spiel 80: Blau gewinnt  (Züge: 15)
+  Startbewertung - Blau: 51, Rot: -51
+  Zeit - Blau: 0,4s, Rot: 0,3s
+Spiel 81: Blau gewinnt  (Züge: 36668)
+  Startbewertung - Blau: 113, Rot: -113
+  Zeit - Blau: 119,5s, Rot: 93,9s
+Spiel 82: Rot gewinnt  (Züge: 18)
+  Startbewertung - Blau: -25, Rot: 25
+  Zeit - Blau: 0,9s, Rot: 0,7s
+Spiel 83: Blau gewinnt  (Züge: 4986)
+  Startbewertung - Blau: 192, Rot: -192
+  Zeit - Blau: 119,5s, Rot: 25,9s
+Spiel 84: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: 125, Rot: -125
+  Zeit - Blau: 1,9s, Rot: 0,7s
+Spiel 85: Rot gewinnt  (Züge: 24)
+  Startbewertung - Blau: -9, Rot: 9
+  Zeit - Blau: 1,9s, Rot: 2,1s
+Spiel 86: Rot gewinnt  (Züge: 18)
+  Startbewertung - Blau: -60, Rot: 60
+  Zeit - Blau: 2,1s, Rot: 1,6s
+Spiel 87: Blau gewinnt  (Züge: 17523)
+  Startbewertung - Blau: 60, Rot: -60
+  Zeit - Blau: 87,6s, Rot: 119,5s
+Spiel 88: Rot gewinnt  (Züge: 22)
+  Startbewertung - Blau: -176, Rot: 176
+  Zeit - Blau: 0,3s, Rot: 0,7s
+Spiel 89: Blau gewinnt  (Züge: 33)
+  Startbewertung - Blau: 192, Rot: -192
+  Zeit - Blau: 1,2s, Rot: 0,2s
+Spiel 90: Blau gewinnt  (Züge: 37)
+  Startbewertung - Blau: 112, Rot: -112
+  Zeit - Blau: 0,5s, Rot: 0,1s
+Spiel 91: Rot gewinnt  (Züge: 20)
+  Startbewertung - Blau: -84, Rot: 84
+  Zeit - Blau: 0,4s, Rot: 0,5s
+Spiel 92: Blau gewinnt  (Züge: 17)
+  Startbewertung - Blau: 0, Rot: 0
+  Zeit - Blau: 1,0s, Rot: 1,1s
+Spiel 93: Blau gewinnt  (Züge: 31)
+  Startbewertung - Blau: 15, Rot: -15
+  Zeit - Blau: 3,6s, Rot: 1,5s
+Spiel 94: Blau gewinnt  (Züge: 25)
+  Startbewertung - Blau: -8, Rot: 8
+  Zeit - Blau: 2,8s, Rot: 2,3s
+Spiel 95: Rot gewinnt  (Züge: 37)
+  Startbewertung - Blau: 167, Rot: -167
+  Zeit - Blau: 1,6s, Rot: 0,7s
+Spiel 96: Rot gewinnt  (Züge: 8)
+  Startbewertung - Blau: 30, Rot: -30
+  Zeit - Blau: 0,7s, Rot: 0,6s
+Spiel 97: Blau gewinnt  (Züge: 21)
+  Startbewertung - Blau: 53, Rot: -53
+  Zeit - Blau: 1,1s, Rot: 0,7s
+Spiel 98: Rot gewinnt  (Züge: 24)
+  Startbewertung - Blau: 34, Rot: -34
+  Zeit - Blau: 0,8s, Rot: 1,0s
+Spiel 100: Rot gewinnt  (Züge: 18)
+  Startbewertung - Blau: -57, Rot: 57
+  Zeit - Blau: 0,4s, Rot: 0,6s
+
+=== ZUSAMMENFASSUNG ===
+Blau Siege: 57 (60,6%)
+Rot Siege: 37 (39,4%)
+Zeitüberschreitungen: 0
+
+Durchschnittliche Startbewertungen:
+  Blau: -1,7
+  Rot: 1,7
+  Differenz (Blau-Rot): -3,4
+
+Durchschnittliche Spielstatistiken:
+  Züge/Spiel: 1835,6
+  Blau Zeit: 22,9s
+  Rot Zeit: 18,2s
 
  */
