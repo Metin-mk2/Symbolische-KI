@@ -21,7 +21,7 @@ Die KI kombiniert eine **Bitboard‑Repräsentation** für extrem schnelle Zuger
 
 ## Hauptfunktionen
 
-### 🧠 Bitboard-Implementierung
+### Bitboard-Implementierung
 Die Bitboard-Repräsentation, die ermöglicht:
 
 - Extrem schnelle Zugerzeugung durch Bitoperationen
@@ -29,7 +29,7 @@ Die Bitboard-Repräsentation, die ermöglicht:
 - Effiziente Bewertung durch Bitmasken
 
 
-### 🔍 Suchalgorithmus
+### Suchalgorithmus
 Die Alpha-Beta-Suche bietet:
 
 - Tiefenbegrenzte Suche mit konfigurierbarer Tiefe
@@ -37,7 +37,7 @@ Die Alpha-Beta-Suche bietet:
 - Nullzug-Pruning zur Suchraumreduktion
 - Zeitmanagement für den Einsatz im Wettkampf
 
-### 📊 Bewertungsfunktion
+### Bewertungsfunktion
 Die Bewertung berücksichtigt:
 
 - Materialverhältnis (Wert der Figuren)
@@ -45,7 +45,7 @@ Die Bewertung berücksichtigt:
 - Strategische Muster (Turmhöhen, Bedrohungen)
 - Angriffs- und Verteidigungsmetriken
 
-### ⚡ Performance-Optimierungen
+### Performance-Optimierungen
 - Array-basierte Zugrepräsentation zur Vermeidung von Objekterzeugung
 - Schnelle Board-Updates durch Bitoperationen
 - Minimale Speicherzuweisungen während der Suche
@@ -104,12 +104,4 @@ python src/main/pthon/gat-gameserver-main/server.py
 python src/main/pthon/gat-gameserver-main/client.py
 ```
 
-### Beispiel: `JavaServerNew` kompilieren und ausführen
 
-
-
-## Mitwirkende
-Metin Karagülle
-Kian Nuri
-Amar Kustura
-hussen Mohmed
