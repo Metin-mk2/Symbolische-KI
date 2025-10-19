@@ -1,7 +1,14 @@
-# Meilenstein 4: Finale KI für Guard & Towers
-### Gruppe A: Die Bitboarder
+# Symbolische KI für Guard & Towers
 
-Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower Guard**, die auf einer optimierten Bitboard‑Repräsentation basiert.
+Diese README beschreibt eine im Modul „KI – Symbolische Intelligenz“ erbrachte Eigenleistung, die mit der Note 1,0 bewertet wurde.
+Das Repository umfasst den abschließenden Teil der Arbeit und enthält:
+1. Eine Game-Engine auf Basis symbolischer KI
+2. Eine Python-Anbindung an den Game-Server zur Ausführung von Spielen
+3. Umfangreiche Benchmarks
+4. Simulationen und Spielanalysen
+
+
+Spielregeln: http://www.turm-und-waechter.de/
 
 ---
 
@@ -10,7 +17,11 @@ Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower�
 2. [Hauptfunktionen](#hauptfunktionen)
 3. [Spielanalyse](#spielanalyse)
 4. [Gameserver-Anbindung](#gameserver-anbindung)
-5. [Mitwirkende](#mitwirkende)
+---
+
+## Architektur
+![img.png](img.png)
+
 ---
 
 ## Überblick

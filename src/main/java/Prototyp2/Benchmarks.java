@@ -572,7 +572,6 @@ public class Benchmarks{
     public static void main(String[] args) {
         //NewKiVSNewKiTimeControlled();
 
-
         Bitboard b = new Bitboard();
         b.initPieceBitboards();
         b.printBoard();
