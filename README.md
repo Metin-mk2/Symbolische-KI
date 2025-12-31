@@ -1,7 +1,14 @@
-# Meilenstein 4: Finale KI für Guard & Towers
-### Gruppe A: Die Bitboarder
+# Symbolische KI für Guard & Towers
 
-Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower Guard**, die auf einer optimierten Bitboard‑Repräsentation basiert.
+Diese README beschreibt eine im Modul „KI – Symbolische Intelligenz“ erbrachte Eigenleistung, die mit der Note 1,0 bewertet wurde.
+Das Repository umfasst den abschließenden Teil der Arbeit und enthält:
+1. Eine Game-Engine auf Basis symbolischer KI
+2. Eine Python-Anbindung an den Game-Server zur Ausführung von Spielen
+3. Umfangreiche Benchmarks
+4. Simulationen und Spielanalysen
+
+
+Spielregeln: http://www.turm-und-waechter.de/
 
 ---
 
@@ -10,7 +17,11 @@ Diese README beschreibt eine leistungsstarke KI für das Strategiespiel **Tower�
 2. [Hauptfunktionen](#hauptfunktionen)
 3. [Spielanalyse](#spielanalyse)
 4. [Gameserver-Anbindung](#gameserver-anbindung)
-5. [Mitwirkende](#mitwirkende)
+---
+
+## Architektur
+![img.png](img.png)
+
 ---
 
 ## Überblick
@@ -21,7 +32,7 @@ Die KI kombiniert eine **Bitboard‑Repräsentation** für extrem schnelle Zuger
 
 ## Hauptfunktionen
 
-### 🧠 Bitboard-Implementierung
+### Bitboard-Implementierung
 Die Bitboard-Repräsentation, die ermöglicht:
 
 - Extrem schnelle Zugerzeugung durch Bitoperationen
@@ -29,7 +40,7 @@ Die Bitboard-Repräsentation, die ermöglicht:
 - Effiziente Bewertung durch Bitmasken
 
 
-### 🔍 Suchalgorithmus
+### Suchalgorithmus
 Die Alpha-Beta-Suche bietet:
 
 - Tiefenbegrenzte Suche mit konfigurierbarer Tiefe
@@ -37,7 +48,7 @@ Die Alpha-Beta-Suche bietet:
 - Nullzug-Pruning zur Suchraumreduktion
 - Zeitmanagement für den Einsatz im Wettkampf
 
-### 📊 Bewertungsfunktion
+### Bewertungsfunktion
 Die Bewertung berücksichtigt:
 
 - Materialverhältnis (Wert der Figuren)
@@ -45,7 +56,7 @@ Die Bewertung berücksichtigt:
 - Strategische Muster (Turmhöhen, Bedrohungen)
 - Angriffs- und Verteidigungsmetriken
 
-### ⚡ Performance-Optimierungen
+### Performance-Optimierungen
 - Array-basierte Zugrepräsentation zur Vermeidung von Objekterzeugung
 - Schnelle Board-Updates durch Bitoperationen
 - Minimale Speicherzuweisungen während der Suche
@@ -104,12 +115,4 @@ python src/main/pthon/gat-gameserver-main/server.py
 python src/main/pthon/gat-gameserver-main/client.py
 ```
 
-### Beispiel: `JavaServerNew` kompilieren und ausführen
 
-
-
-## Mitwirkende
-Metin Karagülle
-Kian Nuri
-Amar Kustura
-hussen Mohmed

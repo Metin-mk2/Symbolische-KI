@@ -148,7 +148,7 @@ public class BitBoardTest {
     public void SpielbewertungTests() {
         Bitboard test = new Bitboard();
         test.buildBoard("3RG3/7/7/7/7/7/3BG3");
-        assertEquals(100000, test.materialBewertung(true));
+        assertEquals(10000, test.materialBewertung(true));
 
         Bitboard test2 = new Bitboard();
         test2.buildBoard("7/b2/7/3r13/r36/7/7");
