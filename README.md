@@ -20,7 +20,7 @@ Spielregeln: http://www.turm-und-waechter.de/
 ---
 
 ## Architektur
-![img.png](img.png)
+![Architecture](resources/architecture.png)
 
 ---
 
@@ -81,6 +81,9 @@ Im Paket `GameAnalysis` befindet sich ein Analysemodul, das auf Basis einer CSV-
 - Histogramm: Verteilung der Zuganzahl
 - Streudiagramm: Startbewertung vs. Zuganzahl
 
+| | |
+|---|---|
+| ![](OldVsNew/Analytische%20Results/eval_scatter_log.png) | ![](OldVsNew/Analytische%20Results/eval_winrate.png) |
 
 ## Leistungsoptimierungen
 
